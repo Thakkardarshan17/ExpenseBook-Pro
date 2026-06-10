@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ExpenseBook Pro - Profile</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4f46e5',
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="shortcut icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css?v=3.0.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=3.0.0">
+</head>
+<body class="bg-slate-50 dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- Desktop Sidebar -->
+  <aside id="desktop-sidebar" class="hidden md:block fixed left-0 top-0 bottom-0 w-64 glass-sidebar z-30"></aside>
+
+  <!-- Mobile Bottom Nav -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 h-16 glass-panel border-t border-slate-200 dark:border-slate-800/80 z-30"></nav>
+
+  <!-- Main Area -->
+  <main class="md:pl-64 min-h-screen pb-24 md:pb-8">
+    
+    <!-- Top Header -->
+    <header id="app-header" class="px-6 py-4 border-b border-slate-200 dark:border-slate-800/40 bg-white/20 dark:bg-[#0b0f19]/30 backdrop-blur-md sticky top-0 z-20"></header>
+
+    <!-- Content Area -->
+    <div class="p-6 space-y-6">
+      
+      <div class="max-w-2xl mx-auto glass-panel p-6 sm:p-8 rounded-[32px] border border-slate-200 dark:border-slate-800/80 shadow-lg space-y-6">
+        
+        <!-- User avatar and description banner -->
+        <div class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-slate-100 dark:border-slate-800/60 text-center sm:text-left">
+          <div class="relative group cursor-pointer" onclick="document.getElementById('prof-file-input').click()" title="Click to upload profile photo">
+            <img id="profile-avatar-large" class="w-24 h-24 rounded-3xl object-cover border-4 border-indigo-500/20 shadow-lg" src="" alt="Profile Photo">
+            <div class="absolute inset-0 rounded-3xl bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300">
+              <i class="fa-solid fa-camera text-white text-lg"></i>
+            </div>
+          </div>
+          <input type="file" id="prof-file-input" accept="image/*" class="hidden" onchange="handleProfileFileSelect(this)">
+          <div>
+            <h3 id="profile-name-title" class="font-extrabold text-xl text-slate-800 dark:text-white">Alex Mercer</h3>
+            <p class="text-xs text-slate-400 mt-1">Configure your account credentials and localization options</p>
+            
+            <div class="flex flex-wrap gap-2 mt-3 justify-center sm:justify-start items-center">
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-500 text-[10px] font-bold">Pro Account</span>
+              <span id="profile-currency-badge" class="px-2.5 py-0.5 rounded-full bg-slate-500/10 text-slate-400 text-[10px] font-bold">Currency: USD</span>
+              <button type="button" onclick="document.getElementById('prof-file-input').click()" class="px-2.5 py-0.5 rounded-full bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-500 text-[10px] font-bold transition flex items-center gap-1">
+                <i class="fa-solid fa-upload text-[9px]"></i> Upload Photo
+              </button>
+              <button type="button" onclick="handleRemoveProfilePhoto()" id="btn-remove-photo" class="hidden px-2.5 py-0.5 rounded-full bg-red-500/10 hover:bg-red-500/20 text-red-500 text-[10px] font-bold transition flex items-center gap-1">
+                <i class="fa-solid fa-trash-can text-[9px]"></i> Remove Photo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form fields -->
+        <form id="profile-form" onsubmit="handleSaveProfile(event)" class="space-y-4">
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Full Name</label>
+              <input type="text" id="prof-name" required class="w-full custom-input px-4 py-3 text-sm">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Email Address</label>
+              <input type="email" id="prof-email" required class="w-full custom-input px-4 py-3 text-sm">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Mobile Number</label>
+              <input type="tel" id="prof-phone" required pattern="[0-9]{10}" maxlength="10" placeholder="e.g. 9876543210" class="w-full custom-input px-4 py-3 text-sm">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Profile Photo URL</label>
+              <input type="url" id="prof-photo-url" class="w-full custom-input px-4 py-3 text-sm" placeholder="Paste image link">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-100 dark:border-slate-800/60 pt-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1" data-i18n="currency">Currency</label>
+              <select id="prof-currency" class="w-full custom-input px-4 py-3 text-sm">
+                <option value="₹">Indian Rupee (₹)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1" data-i18n="language">Language</label>
+              <select id="prof-lang" class="w-full custom-input px-4 py-3 text-sm">
+                <option value="en">English (US)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="gu">ગુજરાતી (Gujarati)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="flex items-center gap-3 pt-4">
+            <button type="submit" class="flex-grow py-3.5 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 hover:from-indigo-500 text-white font-bold shadow-lg shadow-indigo-500/20 text-sm" data-i18n="saveChanges">
+              Save Changes
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+  </main>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-3 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="js/app.js?v=3.0.0"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      loadProfilePage();
+      
+      // Restrict input to digits only
+      document.getElementById("prof-phone").addEventListener("input", function(e) {
+        this.value = this.value.replace(/[^0-9]/g, '');
+      });
+    });
+
+    function loadProfilePage() {
+      const profile = window.ExpenseBook.getProfile();
+      const settings = window.ExpenseBook.getSettings();
+
+      // Set values
+      document.getElementById("profile-name-title").textContent = profile.name;
+      document.getElementById("profile-avatar-large").src = profile.photo;
+      document.getElementById("profile-currency-badge").textContent = `Currency: ${settings.currency}`;
+
+      document.getElementById("prof-name").value = profile.name;
+      document.getElementById("prof-email").value = profile.email;
+      document.getElementById("prof-phone").value = profile.phone;
+      document.getElementById("prof-photo-url").value = profile.photo;
+
+      document.getElementById("prof-currency").value = settings.currency;
+      document.getElementById("prof-lang").value = settings.language;
+
+      // Toggle Remove Photo button based on current picture state
+      const defaultAvatar = "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org/2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2235%22%20r%3D%2218%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M20%2085c0-20%2015-30%2030-30s30%2010%2030%2030z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E";
+      const removeBtn = document.getElementById("btn-remove-photo");
+      if (profile.photo === defaultAvatar || !profile.photo) {
+        removeBtn.classList.add("hidden");
+      } else {
+        removeBtn.classList.remove("hidden");
+      }
+    }
+
+    function handleProfileFileSelect(input) {
+      const file = input.files[0];
+      if (file) {
+        // Enforce maximum file size of 2MB to keep localStorage lightweight
+        if (file.size > 2 * 1024 * 1024) {
+          showToast("File Too Large", "Please select an image smaller than 2MB.", "danger");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const base64Url = e.target.result;
+          document.getElementById("profile-avatar-large").src = base64Url;
+          document.getElementById("prof-photo-url").value = base64Url;
+          
+          // Show Remove Photo button immediately
+          document.getElementById("btn-remove-photo").classList.remove("hidden");
+          
+          showToast("Photo Loaded", "Click 'Save Changes' to apply your new profile photo.", "success");
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function handleRemoveProfilePhoto() {
+      const defaultAvatar = "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org/2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2235%22%20r%3D%2218%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M20%2085c0-20%2015-30%2030-30s30%2010%2030%2030z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E";
+      document.getElementById("profile-avatar-large").src = defaultAvatar;
+      document.getElementById("prof-photo-url").value = "";
+      
+      // Hide Remove Photo button immediately
+      document.getElementById("btn-remove-photo").classList.add("hidden");
+      
+      showToast("Photo Removed", "Default silhouette avatar loaded. Click 'Save Changes' to apply.", "warning");
+    }
+
+    function handleSaveProfile(e) {
+      e.preventDefault();
+
+      const phoneInput = document.getElementById("prof-phone");
+      const phoneVal = phoneInput.value.trim();
+      if (!/^[0-9]{10}$/.test(phoneVal)) {
+        showToast("Invalid Mobile", "Mobile number must be exactly 10 digits.", "danger");
+        phoneInput.focus();
+        return;
+      }
+
+      const profile = {
+        name: document.getElementById("prof-name").value,
+        email: document.getElementById("prof-email").value,
+        phone: document.getElementById("prof-phone").value,
+        photo: document.getElementById("prof-photo-url").value || "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org/2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2235%22%20r%3D%2218%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M20%2085c0-20%2015-30%2030-30s30%2010%2030%2030z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E"
+      };
+
+      const settings = window.ExpenseBook.getSettings();
+      settings.currency = document.getElementById("prof-currency").value;
+      settings.language = document.getElementById("prof-lang").value;
+
+      window.ExpenseBook.saveProfile(profile);
+      window.ExpenseBook.saveSettings(settings);
+
+      // Re-initialize layout
+      loadProfilePage();
+      renderNavigation();
+      showToast("Profile Updated", "Your changes have been saved successfully.", "success");
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ExpenseBook Pro - Reports</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4f46e5',
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <!-- jsPDF CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="shortcut icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css?v=3.0.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=3.0.0">
+</head>
+<body class="bg-slate-50 dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- Desktop Sidebar -->
+  <aside id="desktop-sidebar" class="hidden md:block fixed left-0 top-0 bottom-0 w-64 glass-sidebar z-30"></aside>
+
+  <!-- Mobile Bottom Nav -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 h-16 glass-panel border-t border-slate-200 dark:border-slate-800/80 z-30"></nav>
+
+  <!-- Main View Area -->
+  <main class="md:pl-64 min-h-screen pb-24 md:pb-8">
+    
+    <!-- Top Header -->
+    <header id="app-header" class="px-6 py-4 border-b border-slate-200 dark:border-slate-800/40 bg-white/20 dark:bg-[#0b0f19]/30 backdrop-blur-md sticky top-0 z-20"></header>
+
+    <!-- Content Area -->
+    <div class="p-6 space-y-6">
+      
+      <!-- Report Generation Form -->
+      <div class="glass-panel p-6 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-800 dark:text-white">Export Financial Reports</h3>
+            <p class="text-xs text-slate-400">Select range filters, analyze statements, and download spreadsheets or PDF receipts</p>
+          </div>
+
+          <!-- Controls -->
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="report-range" class="custom-input px-4 py-2.5 text-xs font-semibold" onchange="loadReportData()">
+              <option value="today">Daily Statement (Today)</option>
+              <option value="week">Weekly Statement (Past 7 Days)</option>
+              <option value="month" selected>Monthly Statement (Current Month)</option>
+              <option value="year">Yearly Statement (Current Year)</option>
+              <option value="all">All-Time Statement</option>
+            </select>
+
+            <div class="flex items-center gap-2">
+              <button onclick="exportToPDF()" class="px-3.5 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-extrabold text-xs shadow-md shadow-red-500/10 flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-pdf"></i> PDF
+              </button>
+              <button onclick="exportToCSV()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/10 flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-csv"></i> CSV
+              </button>
+              <button onclick="exportToExcel()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-md shadow-amber-500/10 flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-excel"></i> Excel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Financial statement summary banner -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-panel p-5 rounded-2xl border border-slate-200 dark:border-slate-800/80">
+          <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Statement Inflow</span>
+          <p id="stmt-income" class="text-xl font-black text-emerald-500 mt-2">₹0.00</p>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl border border-slate-200 dark:border-slate-800/80">
+          <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Statement Outflow</span>
+          <p id="stmt-expenses" class="text-xl font-black text-red-500 mt-2">₹0.00</p>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl border border-slate-200 dark:border-slate-800/80">
+          <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Statement Net Savings</span>
+          <p id="stmt-net" class="text-xl font-black text-indigo-500 mt-2">₹0.00</p>
+        </div>
+      </div>
+
+      <!-- Detailed Statement Records Table -->
+      <div class="glass-panel rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800/80 shadow-md">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-100 dark:border-slate-800/80 text-[10px] text-slate-400 font-bold uppercase tracking-wider bg-slate-500/5">
+                <th class="py-3.5 px-4" data-i18n="date">Date</th>
+                <th class="py-3.5 px-4" data-i18n="title">Title</th>
+                <th class="py-3.5 px-4" data-i18n="category">Category</th>
+                <th class="py-3.5 px-4">Type</th>
+                <th class="py-3.5 px-4" data-i18n="paymentMethod">Payment Method</th>
+                <th class="py-3.5 px-4" data-i18n="amount">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="report-table-body">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-3 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="js/app.js?v=3.0.0"></script>
+  <script>
+    let activeStatementData = [];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadReportData();
+    });
+
+    function loadReportData() {
+      const range = document.getElementById("report-range").value;
+      const txs = window.ExpenseBook.getTransactions();
+      const currencySymbol = getCurrencySymbol();
+
+      const now = new Date();
+      const today = new Date();
+      today.setHours(0,0,0,0);
+
+      // Filter by range
+      activeStatementData = txs.filter(t => {
+        const txDate = new Date(t.date);
+        
+        if (range === "today") {
+          return txDate.toDateString() === today.toDateString();
+        } else if (range === "week") {
+          const diffTime = Math.abs(today - txDate);
+          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+          return diffDays <= 7;
+        } else if (range === "month") {
+          return txDate.getFullYear() === now.getFullYear() && txDate.getMonth() === now.getMonth();
+        } else if (range === "year") {
+          return txDate.getFullYear() === now.getFullYear();
+        }
+        return true; // all-time
+      });
+
+      // Calculate totals
+      let totalInc = 0;
+      let totalExp = 0;
+
+      activeStatementData.forEach(t => {
+        const amt = parseFloat(t.amount || 0);
+        if (t.type === "income") totalInc += amt;
+        else totalExp += amt;
+      });
+
+      // Render totals
+      document.getElementById("stmt-income").textContent = `${currencySymbol}${totalInc.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      document.getElementById("stmt-expenses").textContent = `${currencySymbol}${totalExp.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      
+      const net = totalInc - totalExp;
+      const netLabel = document.getElementById("stmt-net");
+      netLabel.textContent = `${currencySymbol}${net.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      if (net < 0) {
+        netLabel.className = "text-xl font-black text-red-500 mt-2";
+      } else {
+        netLabel.className = "text-xl font-black text-indigo-500 mt-2";
+      }
+
+      // Render statement list
+      const body = document.getElementById("report-table-body");
+      body.innerHTML = "";
+
+      if (activeStatementData.length === 0) {
+        body.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400 text-sm" data-i18n="noTransactions">
+              No transactions logged for this statement range.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      activeStatementData.forEach(t => {
+        const isInc = t.type === "income";
+        const amtClass = isInc ? "text-emerald-500 font-bold" : "text-red-500 font-bold";
+        const prefix = isInc ? "+" : "-";
+
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-500/5 transition text-xs";
+        tr.innerHTML = `
+          <td class="py-3 px-4 text-slate-500 dark:text-slate-400">${t.date}</td>
+          <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-200">${escapeHTML(t.title)}</td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] bg-slate-500/10 text-slate-500 dark:text-slate-400">
+              ${escapeHTML(t.category)}
+            </span>
+          </td>
+          <td class="py-3 px-4 uppercase font-bold text-[9px] tracking-wider ${isInc ? 'text-emerald-500' : 'text-red-500'}">${t.type}</td>
+          <td class="py-3 px-4 text-slate-400">${escapeHTML(t.paymentMethod || "-")}</td>
+          <td class="py-3 px-4 ${amtClass}">${prefix}${currencySymbol}${parseFloat(t.amount).toFixed(2)}</td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    // --- CSV EXPORTER ---
+    function exportToCSV() {
+      if (activeStatementData.length === 0) {
+        showToast("Error", "No transaction records to export.", "danger");
+        return;
+      }
+
+      let csvContent = "Date,Title,Category,Type,Payment Method,Amount\r\n";
+      
+      activeStatementData.forEach(t => {
+        const title = t.title.replace(/"/g, '""');
+        const notes = (t.notes || "").replace(/"/g, '""');
+        csvContent += `"${t.date}","${title}","${t.category}","${t.type}","${t.paymentMethod || ""}","${t.amount}"\r\n`;
+      });
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `ExpenseBookPro_Statement_${document.getElementById("report-range").value}.csv`);
+      link.style.visibility = "hidden";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("CSV Downloaded", "Statement downloaded successfully.", "success");
+    }
+
+    // --- EXCEL EXPORTER ---
+    function exportToExcel() {
+      if (activeStatementData.length === 0) {
+        showToast("Error", "No transaction records to export.", "danger");
+        return;
+      }
+
+      // Simple HTML Table Excel Export
+      let excelContent = "<table><thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Type</th><th>Payment Method</th><th>Amount</th></tr></thead><tbody>";
+      activeStatementData.forEach(t => {
+        excelContent += `<tr><td>${t.date}</td><td>${escapeHTML(t.title)}</td><td>${escapeHTML(t.category)}</td><td>${t.type}</td><td>${escapeHTML(t.paymentMethod)}</td><td>${t.amount}</td></tr>`;
+      });
+      excelContent += "</tbody></table>";
+
+      const blob = new Blob([excelContent], { type: "application/vnd.ms-excel" });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `ExpenseBookPro_Statement_${document.getElementById("report-range").value}.xls`);
+      link.style.visibility = "hidden";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Excel Downloaded", "Statement downloaded successfully.", "success");
+    }
+
+    // --- PDF EXPORTER (jsPDF) ---
+    function exportToPDF() {
+      if (activeStatementData.length === 0) {
+        showToast("Error", "No transaction records to export.", "danger");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      // Configure PDF Styling
+      doc.setFont("Helvetica");
+      
+      // Title Block
+      doc.setFillColor(79, 70, 229);
+      doc.rect(0, 0, 220, 40, "F");
+      
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(22);
+      doc.text("ExpenseBook Pro Statement", 14, 25);
+      
+      doc.setFontSize(10);
+      const rangeText = document.getElementById("report-range").options[document.getElementById("report-range").selectedIndex].text;
+      doc.text(`Report Range: ${rangeText}`, 14, 33);
+      
+      // Calculate totals
+      let income = 0;
+      let expenses = 0;
+      activeStatementData.forEach(t => {
+        const amt = parseFloat(t.amount || 0);
+        if (t.type === "income") income += amt;
+        else expenses += amt;
+      });
+
+      // Quick summary card blocks in PDF
+      doc.setTextColor(80, 80, 80);
+      doc.setFontSize(11);
+      doc.text(`Total Income: ₹${income.toFixed(2)}`, 14, 52);
+      doc.text(`Total Expenses: ₹${expenses.toFixed(2)}`, 80, 52);
+      doc.text(`Net Balance: ₹${(income - expenses).toFixed(2)}`, 150, 52);
+      
+      doc.setDrawColor(200, 200, 200);
+      doc.line(14, 58, 196, 58);
+
+      // Table headers
+      doc.setFontSize(9);
+      doc.setFont("Helvetica", "bold");
+      doc.text("Date", 14, 66);
+      doc.text("Title", 38, 66);
+      doc.text("Category", 95, 66);
+      doc.text("Type", 135, 66);
+      doc.text("Method", 155, 66);
+      doc.text("Amount", 180, 66);
+
+      doc.setFont("Helvetica", "normal");
+      doc.line(14, 69, 196, 69);
+
+      let yPos = 76;
+      activeStatementData.forEach((t, i) => {
+        // Prevent page overflow
+        if (yPos > 275) {
+          doc.addPage();
+          yPos = 20;
+          doc.setFontSize(9);
+          doc.setFont("Helvetica", "bold");
+          doc.text("Date", 14, yPos);
+          doc.text("Title", 38, yPos);
+          doc.text("Category", 95, yPos);
+          doc.text("Type", 135, yPos);
+          doc.text("Method", 155, yPos);
+          doc.text("Amount", 180, yPos);
+          doc.line(14, yPos + 3, 196, yPos + 3);
+          yPos += 10;
+          doc.setFont("Helvetica", "normal");
+        }
+
+        const amtStr = `${t.type === "income" ? "+" : "-"}₹${parseFloat(t.amount).toFixed(2)}`;
+        
+        doc.text(t.date, 14, yPos);
+        
+        // Truncate title if too long
+        let shortTitle = t.title;
+        if (shortTitle.length > 25) shortTitle = shortTitle.substring(0, 22) + "...";
+        doc.text(shortTitle, 38, yPos);
+        
+        doc.text(t.category, 95, yPos);
+        doc.text(t.type.toUpperCase(), 135, yPos);
+        doc.text(t.paymentMethod || "-", 155, yPos);
+        doc.text(amtStr, 180, yPos);
+
+        yPos += 8;
+      });
+
+      // Download PDF
+      doc.save(`ExpenseBookPro_Statement_${document.getElementById("report-range").value}.pdf`);
+      showToast("PDF Downloaded", "Statement downloaded successfully.", "success");
+    }
+
+    function escapeHTML(str) {
+      if (!str) return "";
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
+

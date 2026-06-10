@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ExpenseBook Pro - Dashboard</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4f46e5',
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="shortcut icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css?v=3.0.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=3.0.0">
+</head>
+<body class="bg-slate-50 dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- Desktop Navigation Sidebar -->
+  <aside id="desktop-sidebar" class="hidden md:block fixed left-0 top-0 bottom-0 w-64 glass-sidebar z-30"></aside>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 h-16 glass-panel border-t border-slate-200 dark:border-slate-800/80 z-30"></nav>
+
+  <!-- Main View Area -->
+  <main class="md:pl-64 min-h-screen pb-24 md:pb-8">
+    
+    <!-- Top Page Header -->
+    <header id="app-header" class="px-6 py-4 border-b border-slate-200 dark:border-slate-800/40 bg-white/20 dark:bg-[#0b0f19]/30 backdrop-blur-md sticky top-0 z-20"></header>
+
+    <!-- Main Content Grid -->
+    <div class="p-6 space-y-6">
+      
+      <!-- 1. KPI Cards Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        
+        <!-- Total Balance -->
+        <div class="gradient-card-primary p-4 rounded-2xl shadow-xl flex flex-col justify-between h-28 relative overflow-hidden group">
+          <div class="absolute -right-4 -bottom-4 text-white/5 text-6xl group-hover:scale-110 transition duration-300"><i class="fa-solid fa-scale-balanced"></i></div>
+          <p class="text-[10px] uppercase font-bold tracking-wider opacity-80" data-i18n="totalBalance">Total Balance</p>
+          <p id="kpi-balance" class="text-lg xl:text-xl font-black mt-2">₹0.00</p>
+          <div class="text-[9px] font-semibold opacity-75 mt-1 flex items-center gap-1">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Net cash status
+          </div>
+        </div>
+
+        <!-- Total Income -->
+        <div class="gradient-card-success p-4 rounded-2xl shadow-xl flex flex-col justify-between h-28 relative overflow-hidden group">
+          <div class="absolute -right-4 -bottom-4 text-white/5 text-6xl group-hover:scale-110 transition duration-300"><i class="fa-solid fa-wallet"></i></div>
+          <p class="text-[10px] uppercase font-bold tracking-wider opacity-80" data-i18n="totalIncome">Total Income</p>
+          <p id="kpi-income" class="text-lg xl:text-xl font-black mt-2">₹0.00</p>
+          <div class="text-[9px] font-semibold opacity-75 mt-1">Total revenue recorded</div>
+        </div>
+
+        <!-- Total Expenses -->
+        <div class="gradient-card-danger p-4 rounded-2xl shadow-xl flex flex-col justify-between h-28 relative overflow-hidden group">
+          <div class="absolute -right-4 -bottom-4 text-white/5 text-6xl group-hover:scale-110 transition duration-300"><i class="fa-solid fa-receipt"></i></div>
+          <p class="text-[10px] uppercase font-bold tracking-wider opacity-80" data-i18n="totalExpenses">Total Expenses</p>
+          <p id="kpi-expenses" class="text-lg xl:text-xl font-black mt-2">₹0.00</p>
+          <div class="text-[9px] font-semibold opacity-75 mt-1">Total outflow recorded</div>
+        </div>
+
+        <!-- Total Savings -->
+        <div class="gradient-card-info p-4 rounded-2xl shadow-xl flex flex-col justify-between h-28 relative overflow-hidden group">
+          <div class="absolute -right-4 -bottom-4 text-white/5 text-6xl group-hover:scale-110 transition duration-300"><i class="fa-solid fa-piggy-bank"></i></div>
+          <p class="text-[10px] uppercase font-bold tracking-wider opacity-80" data-i18n="totalSavings">Total Savings</p>
+          <p id="kpi-savings" class="text-lg xl:text-xl font-black mt-2">₹0.00</p>
+          <div class="text-[9px] font-semibold opacity-75 mt-1">Accumulated targets balance</div>
+        </div>
+
+        <!-- Monthly Budget Limit -->
+        <div class="glass-panel p-4 rounded-2xl shadow-md border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between h-28 relative overflow-hidden group">
+          <div class="absolute -right-4 -bottom-4 text-slate-500/5 text-6xl group-hover:scale-110 transition duration-300"><i class="fa-solid fa-sliders"></i></div>
+          <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider" data-i18n="monthlyBudget">Monthly Budget</p>
+          <p id="kpi-budget" class="text-lg xl:text-xl font-black mt-2 text-slate-800 dark:text-white">₹0.00</p>
+          <div class="text-[9px] text-indigo-500 font-semibold mt-1">Current monthly limit</div>
+        </div>
+
+        <!-- Remaining Budget -->
+        <div class="glass-panel p-4 rounded-2xl shadow-md border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between h-28 relative overflow-hidden group">
+          <div class="absolute -right-4 -bottom-4 text-slate-500/5 text-6xl group-hover:scale-110 transition duration-300"><i class="fa-solid fa-hourglass-half"></i></div>
+          <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider" data-i18n="remainingBudget">Remaining Budget</p>
+          <p id="kpi-remaining" class="text-lg xl:text-xl font-black mt-2 text-slate-800 dark:text-white">₹0.00</p>
+          <div id="kpi-remaining-percent" class="text-[9px] text-emerald-500 font-semibold mt-1">100% remaining</div>
+        </div>
+
+      </div>
+
+      <!-- 2. Dashboard Main Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Side: Recent Transactions -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-lg text-slate-800 dark:text-white" data-i18n="recentTransactions">Recent Transactions</h3>
+            <a href="expenses.html" class="text-xs text-indigo-500 hover:underline font-semibold" data-i18n="allTransactions">All Transactions →</a>
+          </div>
+
+          <div class="glass-panel rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800/80 shadow-md">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-100 dark:border-slate-800/80 text-[10px] text-slate-400 font-bold uppercase tracking-wider bg-slate-500/5">
+                    <th class="py-3 px-4" data-i18n="title">Title</th>
+                    <th class="py-3 px-4" data-i18n="category">Category</th>
+                    <th class="py-3 px-4" data-i18n="amount">Amount</th>
+                    <th class="py-3 px-4" data-i18n="date">Date</th>
+                    <th class="py-3 px-4" data-i18n="paymentMethod">Payment Method</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-tx-list">
+                  <!-- Injected via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Quick Actions & Alerts -->
+        <div class="lg:col-span-4 space-y-6">
+          
+          <!-- Quick Actions Menu -->
+          <div class="glass-panel rounded-3xl p-6 border border-slate-200 dark:border-slate-800/80 shadow-md">
+            <h3 class="font-extrabold text-base mb-4 text-slate-800 dark:text-white" data-i18n="quickActions">Quick Actions</h3>
+            <div class="grid grid-cols-2 gap-3">
+              
+              <!-- Add Income -->
+              <button onclick="openQuickTransactionModal(); selectQuickType('income')" class="flex flex-col items-center justify-center p-4 rounded-2xl bg-emerald-500/5 dark:bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-500 border border-emerald-500/20 transition group">
+                <i class="fa-solid fa-plus-circle text-2xl group-hover:scale-110 transition duration-200 mb-2"></i>
+                <span class="text-xs font-bold" data-i18n="addIncome">Add Income</span>
+              </button>
+
+              <!-- Add Expense -->
+              <button onclick="openQuickTransactionModal(); selectQuickType('expense')" class="flex flex-col items-center justify-center p-4 rounded-2xl bg-red-500/5 dark:bg-red-500/10 hover:bg-red-500/15 text-red-500 border border-red-500/20 transition group">
+                <i class="fa-solid fa-minus-circle text-2xl group-hover:scale-110 transition duration-200 mb-2"></i>
+                <span class="text-xs font-bold" data-i18n="addExpense">Add Expense</span>
+              </button>
+
+              <!-- Create Budget -->
+              <a href="budget.html" class="flex flex-col items-center justify-center p-4 rounded-2xl bg-indigo-500/5 dark:bg-indigo-500/10 hover:bg-indigo-500/15 text-indigo-500 border border-indigo-500/20 transition group text-center">
+                <i class="fa-solid fa-sliders text-2xl group-hover:scale-110 transition duration-200 mb-2"></i>
+                <span class="text-xs font-bold" data-i18n="createBudget">Create Budget</span>
+              </a>
+
+              <!-- Export Report -->
+              <a href="reports.html" class="flex flex-col items-center justify-center p-4 rounded-2xl bg-amber-500/5 dark:bg-amber-500/10 hover:bg-amber-500/15 text-amber-500 border border-amber-500/20 transition group text-center">
+                <i class="fa-solid fa-file-export text-2xl group-hover:scale-110 transition duration-200 mb-2"></i>
+                <span class="text-xs font-bold" data-i18n="exportReport">Export Report</span>
+              </a>
+
+            </div>
+          </div>
+
+          <!-- Budget Progress Meter Widget -->
+          <div class="glass-panel rounded-3xl p-6 border border-slate-200 dark:border-slate-800/80 shadow-md space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm text-slate-800 dark:text-white">Budget Spend Progress</h3>
+              <span id="budget-progress-percent" class="text-xs font-extrabold text-indigo-500">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-3 overflow-hidden">
+              <div id="budget-progress-bar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p class="text-[10px] text-slate-400 font-semibold leading-relaxed">Ensure you do not cross this bar. Budgets are set and monitored on a rolling monthly interval.</p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Load Scripts -->
+  <script src="js/app.js?v=3.0.0"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      loadDashboardData();
+    });
+
+    function loadDashboardData() {
+      const txs = window.ExpenseBook.getTransactions();
+      const budgets = window.ExpenseBook.getBudgets();
+      const savings = window.ExpenseBook.getSavingsGoals();
+      const currencySymbol = getCurrencySymbol();
+
+      // Sum values
+      let totalIncome = 0;
+      let totalExpenses = 0;
+      let totalSavings = 0;
+
+      // Current month details
+      const now = new Date();
+      const currYear = now.getFullYear();
+      const currMonth = now.getMonth();
+
+      txs.forEach(t => {
+        const amt = parseFloat(t.amount || 0);
+        if (t.type === "income") {
+          totalIncome += amt;
+        } else {
+          totalExpenses += amt;
+        }
+      });
+
+      savings.forEach(s => {
+        totalSavings += parseFloat(s.currentSavings || 0);
+      });
+
+      const totalBalance = totalIncome - totalExpenses;
+
+      // Render Dashboard KPIs
+      document.getElementById("kpi-balance").textContent = `${currencySymbol}${totalBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("kpi-income").textContent = `${currencySymbol}${totalIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("kpi-expenses").textContent = `${currencySymbol}${totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("kpi-savings").textContent = `${currencySymbol}${totalSavings.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById("kpi-budget").textContent = `${currencySymbol}${budgets.monthlyOverall.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+
+      // Calculate current month's expenses for progress
+      const monthExpenses = txs
+        .filter(t => {
+          const d = new Date(t.date);
+          return t.type === "expense" && d.getFullYear() === currYear && d.getMonth() === currMonth;
+        })
+        .reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
+
+      const remainingBudget = Math.max(0, budgets.monthlyOverall - monthExpenses);
+      document.getElementById("kpi-remaining").textContent = `${currencySymbol}${remainingBudget.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      const percentRemaining = budgets.monthlyOverall > 0 
+        ? Math.round((remainingBudget / budgets.monthlyOverall) * 100)
+        : 100;
+      document.getElementById("kpi-remaining-percent").textContent = `${percentRemaining}% remaining`;
+
+      // Progress bar (spent vs limit)
+      const percentSpent = budgets.monthlyOverall > 0
+        ? Math.min(100, Math.round((monthExpenses / budgets.monthlyOverall) * 100))
+        : 0;
+      
+      const bar = document.getElementById("budget-progress-bar");
+      const label = document.getElementById("budget-progress-percent");
+      
+      if (bar) {
+        bar.style.width = `${percentSpent}%`;
+        label.textContent = `${percentSpent}%`;
+
+        // Change bar colors matching warnings
+        if (percentSpent >= 90) {
+          bar.className = "bg-red-500 h-full rounded-full transition-all duration-500";
+        } else if (percentSpent >= 70) {
+          bar.className = "bg-amber-500 h-full rounded-full transition-all duration-500";
+        } else {
+          bar.className = "bg-indigo-600 h-full rounded-full transition-all duration-500";
+        }
+      }
+
+      // Render Recent Transactions (Most recent 5)
+      const recentTxs = txs.slice(0, 5);
+      const listBody = document.getElementById("dashboard-tx-list");
+      listBody.innerHTML = "";
+
+      if (recentTxs.length === 0) {
+        listBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 text-center text-slate-400 text-sm" data-i18n="noTransactions">
+              No recent transactions found.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      recentTxs.forEach(t => {
+        const isIncome = t.type === "income";
+        const amtColor = isIncome ? "text-emerald-500 font-bold" : "text-red-500 font-bold";
+        const badgeColor = isIncome ? "bg-emerald-500/10 text-emerald-500" : "bg-red-500/10 text-red-500";
+        const prefix = isIncome ? "+" : "-";
+
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-500/5 transition text-xs";
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 font-semibold text-slate-800 dark:text-slate-200">${escapeHTML(t.title)}</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] ${badgeColor}">
+              ${escapeHTML(t.category)}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 ${amtColor}">${prefix}${currencySymbol}${parseFloat(t.amount).toFixed(2)}</td>
+          <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400">${t.date}</td>
+          <td class="py-3.5 px-4 text-slate-400">${escapeHTML(t.paymentMethod || "-")}</td>
+        `;
+        listBody.appendChild(tr);
+      });
+    }
+
+    function escapeHTML(str) {
+      if (!str) return "";
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
+

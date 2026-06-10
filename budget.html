@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ExpenseBook Pro - Budgets</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4f46e5',
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="shortcut icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css?v=3.0.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=3.0.0">
+</head>
+<body class="bg-slate-50 dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- Desktop Sidebar -->
+  <aside id="desktop-sidebar" class="hidden md:block fixed left-0 top-0 bottom-0 w-64 glass-sidebar z-30"></aside>
+
+  <!-- Mobile Bottom Nav -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 h-16 glass-panel border-t border-slate-200 dark:border-slate-800/80 z-30"></nav>
+
+  <!-- Main View -->
+  <main class="md:pl-64 min-h-screen pb-24 md:pb-8">
+    
+    <!-- Header -->
+    <header id="app-header" class="px-6 py-4 border-b border-slate-200 dark:border-slate-800/40 bg-white/20 dark:bg-[#0b0f19]/30 backdrop-blur-md sticky top-0 z-20"></header>
+
+    <!-- Content -->
+    <div class="p-6 space-y-6 animate-fade-in">
+      
+      <!-- 1. Overall Progress Section -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        <!-- Monthly Overall Tracker -->
+        <div class="md:col-span-8 glass-panel p-6 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-md space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-800 dark:text-white" data-i18n="monthlyBudget">Monthly Budget</h3>
+              <p class="text-xs text-slate-400">Your total spending limit for the month</p>
+            </div>
+            <button onclick="openSetBudgetModal()" class="px-3.5 py-2 rounded-xl bg-indigo-500/10 text-indigo-500 font-extrabold text-xs hover:bg-indigo-500/20 transition flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square"></i> Set Limit
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4 border-b border-slate-100 dark:border-slate-800/60 pb-5">
+            <div>
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Limit</span>
+              <p id="monthly-limit-lbl" class="text-xl font-black text-slate-800 dark:text-white mt-1">₹0.00</p>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Spent</span>
+              <p id="monthly-spent-lbl" class="text-xl font-black text-red-500 mt-1">₹0.00</p>
+            </div>
+            <div class="col-span-2 md:col-span-1">
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider" data-i18n="remainingBudget">Remaining Budget</span>
+              <p id="monthly-remaining-lbl" class="text-xl font-black text-emerald-500 mt-1">₹0.00</p>
+            </div>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
+              <span>Overall Monthly Progress</span>
+              <span id="monthly-progress-percent">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-4 overflow-hidden">
+              <div id="monthly-progress-bar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Overall Tracker -->
+        <div class="md:col-span-4 glass-panel p-6 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-md flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-slate-800 dark:text-white">Weekly Limit</h3>
+            <span id="weekly-progress-percent" class="text-xs font-bold text-indigo-500">0%</span>
+          </div>
+
+          <div class="my-4">
+            <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-3 overflow-hidden">
+              <div id="weekly-progress-bar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Weekly Limit</p>
+            <p id="weekly-limit-lbl" class="text-base font-black text-slate-800 dark:text-white">₹0.00</p>
+            <p class="text-[9px] text-slate-400 leading-normal mt-1">Monitored on 7-day floating averages.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 2. Category Budget progress table -->
+      <div class="space-y-4">
+        <div>
+          <h3 class="font-extrabold text-base text-slate-800 dark:text-white">Category Specific Budgets</h3>
+          <p class="text-xs text-slate-400">Monitor budget caps for specific categories this month</p>
+        </div>
+
+        <div class="glass-panel rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800/80 shadow-md">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-100 dark:border-slate-800/80 text-[10px] text-slate-400 font-bold uppercase tracking-wider bg-slate-500/5">
+                  <th class="py-3.5 px-4">Category Name</th>
+                  <th class="py-3.5 px-4">Spent Amount</th>
+                  <th class="py-3.5 px-4">Budget Limit</th>
+                  <th class="py-3.5 px-4">Spend Progress</th>
+                </tr>
+              </thead>
+              <tbody id="category-budgets-list">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- BUDGET UPDATE MODAL -->
+  <div id="set-budget-modal" class="fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50 hidden">
+    <div class="w-full max-w-md glass-panel rounded-3xl p-6 modal-content-anim shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg text-slate-800 dark:text-white">Configure Budgets</h3>
+        <button onclick="closeSetBudgetModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="budget-form" onsubmit="handleSaveBudget(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Monthly Overall Limit (₹)</label>
+          <input type="number" id="budget-monthly-input" required class="w-full custom-input px-4 py-2.5 text-sm" placeholder="e.g. 3000">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Weekly Overall Limit (₹)</label>
+          <input type="number" id="budget-weekly-input" required class="w-full custom-input px-4 py-2.5 text-sm" placeholder="e.g. 700">
+        </div>
+
+        <div class="border-t border-slate-100 dark:border-slate-800/60 pt-4">
+          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Set Category Limit</h4>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Category</label>
+              <select id="budget-cat-select" class="w-full custom-input px-3 py-2 text-xs">
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Bills">Bills</option>
+                <option value="Rent">Rent</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Health">Health</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Category Limit (₹)</label>
+              <input type="number" id="budget-cat-limit-input" class="w-full custom-input px-3 py-2 text-xs" placeholder="Limit amount">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 hover:from-indigo-500 text-white font-bold shadow-lg shadow-indigo-500/20 text-sm">Save Budgets</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-3 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="js/app.js?v=3.0.0"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      loadBudgetsPage();
+    });
+
+    function loadBudgetsPage() {
+      const txs = window.ExpenseBook.getTransactions();
+      const budgets = window.ExpenseBook.getBudgets();
+      const currencySymbol = getCurrencySymbol();
+
+      // Dates
+      const now = new Date();
+      const currYear = now.getFullYear();
+      const currMonth = now.getMonth();
+
+      // Monthly Spent
+      const monthlySpent = txs
+        .filter(t => {
+          const d = new Date(t.date);
+          return t.type === "expense" && d.getFullYear() === currYear && d.getMonth() === currMonth;
+        })
+        .reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
+
+      // Weekly Spent (past 7 days)
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(now.getDate() - 7);
+      const weeklySpent = txs
+        .filter(t => {
+          const d = new Date(t.date);
+          return t.type === "expense" && d >= sevenDaysAgo;
+        })
+        .reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
+
+      // Render monthly headers
+      document.getElementById("monthly-limit-lbl").textContent = `${currencySymbol}${budgets.monthlyOverall.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      document.getElementById("monthly-spent-lbl").textContent = `${currencySymbol}${monthlySpent.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      
+      const monthlyRemaining = Math.max(0, budgets.monthlyOverall - monthlySpent);
+      document.getElementById("monthly-remaining-lbl").textContent = `${currencySymbol}${monthlyRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+
+      const mPercent = budgets.monthlyOverall > 0 ? Math.min(100, Math.round((monthlySpent / budgets.monthlyOverall) * 100)) : 0;
+      document.getElementById("monthly-progress-percent").textContent = `${mPercent}%`;
+      
+      const mBar = document.getElementById("monthly-progress-bar");
+      mBar.style.width = `${mPercent}%`;
+      if (mPercent >= 90) mBar.className = "bg-red-500 h-full rounded-full transition-all duration-500";
+      else if (mPercent >= 70) mBar.className = "bg-amber-500 h-full rounded-full transition-all duration-500";
+      else mBar.className = "bg-indigo-600 h-full rounded-full transition-all duration-500";
+
+      // Render weekly
+      document.getElementById("weekly-limit-lbl").textContent = `${currencySymbol}${budgets.weeklyOverall.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      
+      const wPercent = budgets.weeklyOverall > 0 ? Math.min(100, Math.round((weeklySpent / budgets.weeklyOverall) * 100)) : 0;
+      document.getElementById("weekly-progress-percent").textContent = `${wPercent}%`;
+      
+      const wBar = document.getElementById("weekly-progress-bar");
+      wBar.style.width = `${wPercent}%`;
+      if (wPercent >= 90) wBar.className = "bg-red-500 h-full rounded-full transition-all duration-500";
+      else if (wPercent >= 70) wBar.className = "bg-amber-500 h-full rounded-full transition-all duration-500";
+      else wBar.className = "bg-indigo-600 h-full rounded-full transition-all duration-500";
+
+      // Render category budgets list in table
+      const listContainer = document.getElementById("category-budgets-list");
+      listContainer.innerHTML = "";
+
+      const categories = ["Food", "Travel", "Shopping", "Bills", "Rent", "Entertainment", "Health"];
+      categories.forEach(cat => {
+        const catLimit = budgets.categories[cat] || 0;
+        
+        // Sum spent for this category this month
+        const catSpent = txs
+          .filter(t => {
+            const d = new Date(t.date);
+            return t.type === "expense" && t.category === cat && d.getFullYear() === currYear && d.getMonth() === currMonth;
+          })
+          .reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
+
+        const progressPercent = catLimit > 0 ? Math.min(100, Math.round((catSpent / catLimit) * 100)) : 0;
+        
+        let colorClass = "bg-indigo-600";
+        if (progressPercent >= 90) colorClass = "bg-red-500";
+        else if (progressPercent >= 75) colorClass = "bg-amber-500";
+
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-500/5 transition text-sm";
+        tr.innerHTML = `
+          <td class="py-4 px-4 font-semibold text-slate-800 dark:text-slate-200">${cat}</td>
+          <td class="py-4 px-4 text-slate-500 dark:text-slate-400 font-bold">${currencySymbol}${catSpent.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+          <td class="py-4 px-4 text-slate-400 font-semibold">${catLimit > 0 ? currencySymbol + catLimit.toLocaleString('en-US', { minimumFractionDigits: 2 }) : "No Limit"}</td>
+          <td class="py-4 px-4">
+            <div class="flex items-center gap-2">
+              <div class="w-24 bg-slate-200 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                <div class="${colorClass} h-full rounded-full" style="width: ${progressPercent}%"></div>
+              </div>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${progressPercent}%</span>
+            </div>
+          </td>
+        `;
+        listContainer.appendChild(tr);
+      });
+    }
+
+    function openSetBudgetModal() {
+      const budgets = window.ExpenseBook.getBudgets();
+      document.getElementById("budget-monthly-input").value = budgets.monthlyOverall;
+      document.getElementById("budget-weekly-input").value = budgets.weeklyOverall;
+      document.getElementById("budget-cat-limit-input").value = budgets.categories[document.getElementById("budget-cat-select").value] || "";
+      document.getElementById("set-budget-modal").classList.remove("hidden");
+    }
+
+    function closeSetBudgetModal() {
+      document.getElementById("set-budget-modal").classList.add("hidden");
+    }
+
+    // Update cat inputs when selected
+    document.getElementById("budget-cat-select").addEventListener("change", (e) => {
+      const budgets = window.ExpenseBook.getBudgets();
+      const val = budgets.categories[e.target.value] || "";
+      document.getElementById("budget-cat-limit-input").value = val;
+    });
+
+    function handleSaveBudget(e) {
+      e.preventDefault();
+      const submitBtn = e.target.querySelector("button[type='submit']");
+      if (submitBtn) {
+        if (submitBtn.disabled) return;
+        submitBtn.disabled = true;
+      }
+
+      const monthly = parseFloat(document.getElementById("budget-monthly-input").value);
+      const weekly = parseFloat(document.getElementById("budget-weekly-input").value);
+      
+      const cat = document.getElementById("budget-cat-select").value;
+      const catVal = parseFloat(document.getElementById("budget-cat-limit-input").value || 0);
+
+      const budgets = window.ExpenseBook.getBudgets();
+      budgets.monthlyOverall = monthly;
+      budgets.weeklyOverall = weekly;
+      if (catVal > 0) {
+        budgets.categories[cat] = catVal;
+      } else {
+        delete budgets.categories[cat];
+      }
+
+      window.ExpenseBook.saveBudgets(budgets);
+      closeSetBudgetModal();
+      loadBudgetsPage();
+      showToast("Budgets Saved", "Your budget settings have been updated.", "success");
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
+

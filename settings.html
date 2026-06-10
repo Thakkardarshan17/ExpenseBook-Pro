@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ExpenseBook Pro - Settings</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4f46e5',
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="shortcut icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css?v=3.0.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=3.0.0">
+</head>
+<body class="bg-slate-50 dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- Desktop Sidebar -->
+  <aside id="desktop-sidebar" class="hidden md:block fixed left-0 top-0 bottom-0 w-64 glass-sidebar z-30"></aside>
+
+  <!-- Mobile Bottom Nav -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 h-16 glass-panel border-t border-slate-200 dark:border-slate-800/80 z-30"></nav>
+
+  <!-- Main Area -->
+  <main class="md:pl-64 min-h-screen pb-24 md:pb-8">
+    
+    <!-- Top Header -->
+    <header id="app-header" class="px-6 py-4 border-b border-slate-200 dark:border-slate-800/40 bg-white/20 dark:bg-[#0b0f19]/30 backdrop-blur-md sticky top-0 z-20"></header>
+
+    <!-- Content Area -->
+    <div class="p-6 max-w-2xl mx-auto space-y-6">
+      
+      <div class="space-y-6">
+        
+        <!-- General Preferences -->
+        <div class="glass-panel p-6 rounded-[32px] border border-slate-200 dark:border-slate-800/80 shadow-md space-y-6">
+          <h3 class="font-extrabold text-base text-slate-800 dark:text-white">General Preferences</h3>
+
+          <!-- Dark mode toggle -->
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-slate-700 dark:text-slate-200" data-i18n="darkMode">Dark Theme</h4>
+              <p class="text-[10px] text-slate-400">Toggle dark / light design styles</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer select-none">
+              <input type="checkbox" id="settings-dark-mode" onchange="updateThemePreference(this)" class="sr-only peer">
+              <div class="w-11 h-6 bg-slate-200 dark:bg-slate-800 rounded-full peer peer-focus:ring-2 peer-focus:ring-indigo-500/20 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+            </label>
+          </div>
+
+          <!-- Currency Selection -->
+          <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/60 pt-4">
+            <div>
+              <h4 class="text-sm font-bold text-slate-700 dark:text-slate-200" data-i18n="currency">Active Currency</h4>
+              <p class="text-[10px] text-slate-400">Monetary label settings</p>
+            </div>
+            <select id="settings-currency" class="custom-input px-3 py-1.5 text-xs font-semibold" onchange="saveGeneralSettings()">
+              <option value="₹">Indian Rupee (₹)</option>
+            </select>
+          </div>
+
+          <!-- Language Selection -->
+          <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/60 pt-4">
+            <div>
+              <h4 class="text-sm font-bold text-slate-700 dark:text-slate-200" data-i18n="language">Preferred Language</h4>
+              <p class="text-[10px] text-slate-400">Localization options</p>
+            </div>
+            <select id="settings-language" class="custom-input px-3 py-1.5 text-xs font-semibold" onchange="saveGeneralSettings()">
+              <option value="en">English (US)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="gu">ગુજરાતી (Gujarati)</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- Notification Toggles -->
+        <div class="glass-panel p-6 rounded-[32px] border border-slate-200 dark:border-slate-800/80 shadow-md space-y-6">
+          <h3 class="font-extrabold text-base text-slate-800 dark:text-white">Alert Preferences</h3>
+
+          <!-- Limit crossed check -->
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-slate-700 dark:text-slate-200">Budget Exceeded Alerts</h4>
+              <p class="text-[10px] text-slate-400">Alert me when total spent crosses budgets</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer select-none">
+              <input type="checkbox" id="notify-budget" onchange="saveGeneralSettings()" class="sr-only peer">
+              <div class="w-11 h-6 bg-slate-200 dark:bg-slate-800 rounded-full peer peer-focus:ring-2 peer-focus:ring-indigo-500/20 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+            </label>
+          </div>
+
+          <!-- Inflows credit check -->
+          <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/60 pt-4">
+            <div>
+              <h4 class="text-sm font-bold text-slate-700 dark:text-slate-200">Salary Received Alerts</h4>
+              <p class="text-[10px] text-slate-400">Alert me when salary deposits are recorded</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer select-none">
+              <input type="checkbox" id="notify-salary" onchange="saveGeneralSettings()" class="sr-only peer">
+              <div class="w-11 h-6 bg-slate-200 dark:bg-slate-800 rounded-full peer peer-focus:ring-2 peer-focus:ring-indigo-500/20 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+            </label>
+          </div>
+
+          <!-- Savings updates check -->
+          <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/60 pt-4">
+            <div>
+              <h4 class="text-sm font-bold text-slate-700 dark:text-slate-200">Savings Target Reminders</h4>
+              <p class="text-[10px] text-slate-400">Alert me on savings goal progress updates</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer select-none">
+              <input type="checkbox" id="notify-savings" onchange="saveGeneralSettings()" class="sr-only peer">
+              <div class="w-11 h-6 bg-slate-200 dark:bg-slate-800 rounded-full peer peer-focus:ring-2 peer-focus:ring-indigo-500/20 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+            </label>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-3 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="js/app.js?v=3.0.0"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      loadSettingsPage();
+    });
+
+    function loadSettingsPage() {
+      const settings = window.ExpenseBook.getSettings();
+
+      // Set switches
+      document.getElementById("settings-dark-mode").checked = settings.darkMode;
+      document.getElementById("settings-currency").value = settings.currency;
+      document.getElementById("settings-language").value = settings.language;
+      
+      document.getElementById("notify-budget").checked = settings.notifyBudget;
+      document.getElementById("notify-salary").checked = settings.notifySalary;
+      document.getElementById("notify-savings").checked = settings.notifySavings;
+    }
+
+    function updateThemePreference(checkbox) {
+      const settings = window.ExpenseBook.getSettings();
+      settings.darkMode = checkbox.checked;
+      window.ExpenseBook.saveSettings(settings);
+      
+      // Trigger a theme changed custom event so charts rebuild if open
+      const event = new CustomEvent("eb_theme_changed");
+      window.dispatchEvent(event);
+      showToast("Theme Updated", `Switching to ${checkbox.checked ? 'Dark' : 'Light'} Mode.`, "success");
+    }
+
+    function saveGeneralSettings() {
+      const settings = window.ExpenseBook.getSettings();
+      settings.currency = document.getElementById("settings-currency").value;
+      settings.language = document.getElementById("settings-language").value;
+      
+      settings.notifyBudget = document.getElementById("notify-budget").checked;
+      settings.notifySalary = document.getElementById("notify-salary").checked;
+      settings.notifySavings = document.getElementById("notify-savings").checked;
+
+      window.ExpenseBook.saveSettings(settings);
+      renderNavigation();
+      showToast("Settings Saved", "Your preferences have been updated.", "success");
+    }
+  </script>
+</body>
+</html>
+

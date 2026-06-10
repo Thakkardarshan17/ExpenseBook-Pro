@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ExpenseBook Pro - Expenses</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4f46e5',
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="shortcut icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css?v=3.0.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=3.0.0">
+</head>
+<body class="bg-slate-50 dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- Desktop Sidebar -->
+  <aside id="desktop-sidebar" class="hidden md:block fixed left-0 top-0 bottom-0 w-64 glass-sidebar z-30"></aside>
+
+  <!-- Mobile Bottom Nav -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 h-16 glass-panel border-t border-slate-200 dark:border-slate-800/80 z-30"></nav>
+
+  <!-- Main View Area -->
+  <main class="md:pl-64 min-h-screen pb-24 md:pb-8">
+    
+    <!-- Top Header -->
+    <header id="app-header" class="px-6 py-4 border-b border-slate-200 dark:border-slate-800/40 bg-white/20 dark:bg-[#0b0f19]/30 backdrop-blur-md sticky top-0 z-20"></header>
+
+    <!-- Content Area -->
+    <div class="p-6 space-y-6">
+      
+      <!-- Metrics Panels Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-6 gap-4">
+        
+        <!-- Total Outflow card -->
+        <div class="col-span-2 gradient-card-danger p-5 rounded-3xl shadow-xl flex flex-col justify-between h-36 relative overflow-hidden group">
+          <div class="absolute -right-4 -bottom-4 text-white/5 text-8xl group-hover:scale-110 transition duration-300"><i class="fa-solid fa-calculator"></i></div>
+          <div>
+            <p class="text-[10px] uppercase font-bold tracking-wider opacity-85" data-i18n="totalExpenses">Total Expenses</p>
+            <p id="total-expense-amount" class="text-2xl xl:text-3xl font-black mt-2">₹0.00</p>
+          </div>
+          <p class="text-[9px] font-semibold opacity-75 font-medium">Outflow sum across filters</p>
+        </div>
+
+        <!-- Food card -->
+        <div class="glass-panel p-4 rounded-2xl flex flex-col justify-between h-36 border border-slate-200 dark:border-slate-800/80">
+          <div class="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-500 flex items-center justify-center text-xs"><i class="fa-solid fa-utensils"></i></div>
+          <div>
+            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Food & Groceries</p>
+            <p id="exp-food-total" class="text-base font-extrabold text-slate-800 dark:text-white mt-1">₹0.00</p>
+          </div>
+        </div>
+
+        <!-- Travel card -->
+        <div class="glass-panel p-4 rounded-2xl flex flex-col justify-between h-36 border border-slate-200 dark:border-slate-800/80">
+          <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center text-xs"><i class="fa-solid fa-car"></i></div>
+          <div>
+            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Travel & Fuel</p>
+            <p id="exp-travel-total" class="text-base font-extrabold text-slate-800 dark:text-white mt-1">₹0.00</p>
+          </div>
+        </div>
+
+        <!-- Shopping card -->
+        <div class="glass-panel p-4 rounded-2xl flex flex-col justify-between h-36 border border-slate-200 dark:border-slate-800/80">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center text-xs"><i class="fa-solid fa-bag-shopping"></i></div>
+          <div>
+            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Shopping</p>
+            <p id="exp-shopping-total" class="text-base font-extrabold text-slate-800 dark:text-white mt-1">₹0.00</p>
+          </div>
+        </div>
+
+        <!-- Bills card -->
+        <div class="glass-panel p-4 rounded-2xl flex flex-col justify-between h-36 border border-slate-200 dark:border-slate-800/80">
+          <div class="w-8 h-8 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center text-xs"><i class="fa-solid fa-file-invoice"></i></div>
+          <div>
+            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Rent & Bills</p>
+            <p id="exp-bills-total" class="text-base font-extrabold text-slate-800 dark:text-white mt-1">₹0.00</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Filters & Quick Controls -->
+      <div class="glass-panel p-5 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-md space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          
+          <!-- Text Search field -->
+          <div class="relative flex-grow md:max-w-xs">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="exp-search" class="w-full custom-input pl-9 pr-4 py-2 text-xs" placeholder="Search transactions...">
+          </div>
+
+          <!-- Filters selectors -->
+          <div class="grid grid-cols-3 md:flex md:items-center gap-3">
+            
+            <!-- Category -->
+            <select id="exp-cat-filter" class="custom-input px-3 py-2 text-xs">
+              <option value="all">All Categories</option>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Rent">Rent</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Health">Health</option>
+              <option value="Business">Business</option>
+              <option value="Education">Education</option>
+              <option value="Fuel">Fuel</option>
+              <option value="EMI">EMI</option>
+              <option value="Other">Other</option>
+            </select>
+
+            <!-- Method -->
+            <select id="exp-method-filter" class="custom-input px-3 py-2 text-xs">
+              <option value="all">All Payments</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Debit Card">Debit Card</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Apple Pay">Apple Pay</option>
+              <option value="UPI">UPI/Digital</option>
+            </select>
+
+            <!-- Date range quick selectors -->
+            <select id="exp-date-filter" class="custom-input px-3 py-2 text-xs">
+              <option value="all">All Dates</option>
+              <option value="today">Today</option>
+              <option value="week">Past Week</option>
+              <option value="month">This Month</option>
+              <option value="year">This Year</option>
+            </select>
+
+          </div>
+
+          <!-- Add Action Trigger -->
+          <button onclick="openAddExpenseModal()" class="px-4 py-2 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 hover:from-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-500/20 flex items-center justify-center gap-2 transition md:self-auto">
+            <i class="fa-solid fa-plus text-xs"></i> Record Expense
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Expense Listings Table -->
+      <div class="glass-panel rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800/80 shadow-md">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-100 dark:border-slate-800/80 text-[10px] text-slate-400 font-bold uppercase tracking-wider bg-slate-500/5">
+                <th class="py-3.5 px-4" data-i18n="title">Title</th>
+                <th class="py-3.5 px-4" data-i18n="category">Category</th>
+                <th class="py-3.5 px-4" data-i18n="amount">Amount</th>
+                <th class="py-3.5 px-4" data-i18n="date">Date</th>
+                <th class="py-3.5 px-4" data-i18n="paymentMethod">Payment Method</th>
+                <th class="py-3.5 px-4 text-center">Receipt</th>
+                <th class="py-3.5 px-4 text-right" data-i18n="actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="expense-list">
+              <!-- Injected via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- RECORD/EDIT EXPENSE MODAL -->
+  <div id="add-expense-modal" class="fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50 hidden">
+    <div class="w-full max-w-md glass-panel rounded-3xl p-6 modal-content-anim shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-expense-title" class="font-bold text-lg text-slate-800 dark:text-white">Record Expense</h3>
+        <button onclick="closeExpenseModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      
+      <form id="expense-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Expense Title</label>
+          <input type="text" id="expense-title-field" required class="w-full custom-input px-4 py-2.5 text-sm" placeholder="e.g. Weekly Groceries">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Amount</label>
+            <input type="number" step="0.01" id="expense-amount" required class="w-full custom-input px-4 py-2.5 text-sm" placeholder="0.00">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Date</label>
+            <input type="date" id="expense-date" required class="w-full custom-input px-4 py-2.5 text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Category</label>
+            <select id="expense-category" class="w-full custom-input px-4 py-2.5 text-sm">
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Education">Education</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Health">Health</option>
+              <option value="Business">Business</option>
+              <option value="Rent">Rent</option>
+              <option value="Fuel">Fuel</option>
+              <option value="EMI">EMI</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Payment Method</label>
+            <select id="expense-method" class="w-full custom-input px-4 py-2.5 text-sm">
+              <option value="Credit Card">Credit Card</option>
+              <option value="Debit Card">Debit Card</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Apple Pay">Apple Pay</option>
+              <option value="UPI">UPI/Digital Wallet</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Receipt File Uploader -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1" data-i18n="billImage">Bill/Receipt Image</label>
+          <div class="flex items-center gap-4">
+            <label class="flex items-center justify-center px-4 py-2 rounded-xl border border-dashed border-indigo-500/30 bg-indigo-500/5 hover:bg-indigo-500/10 text-indigo-500 font-bold text-xs cursor-pointer transition">
+              <i class="fa-solid fa-cloud-arrow-up mr-2"></i> Upload Receipt
+              <input type="file" id="expense-bill" accept="image/*" class="hidden">
+            </label>
+            <div id="bill-preview-container">
+              <!-- Upload image thumbnail will appear here -->
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Notes</label>
+          <textarea id="expense-notes" class="w-full custom-input px-4 py-2 text-sm h-16" placeholder="Optional descriptions..."></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 hover:from-indigo-500 text-white font-bold shadow-lg shadow-indigo-500/20 text-sm">Save Expense Record</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-3 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="js/app.js?v=3.0.0"></script>
+  <script src="js/expense.js?v=3.0.0"></script>
+</body>
+</html>
+

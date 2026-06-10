@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ExpenseBook Pro - Portal Login</title>
+  <link rel="shortcut icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4f46e5',
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css?v=3.0.0">
+  <style>
+    /* Auth Portal Specific Styles */
+    .auth-bg {
+      background: radial-gradient(circle at 15% 20%, rgba(99,102,241,0.18) 0%, transparent 50%),
+                  radial-gradient(circle at 85% 80%, rgba(139,92,246,0.18) 0%, transparent 50%),
+                  #f8fafc;
+    }
+    .dark .auth-bg {
+      background: radial-gradient(circle at 15% 20%, rgba(99,102,241,0.22) 0%, transparent 50%),
+                  radial-gradient(circle at 85% 80%, rgba(139,92,246,0.22) 0%, transparent 50%),
+                  #080c14;
+    }
+    .auth-card {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(226,232,240,0.8);
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.12), 0 0 0 1px rgba(255,255,255,0.5);
+    }
+    .dark .auth-card {
+      background: rgba(15,22,38,0.88);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+    }
+    .auth-left-panel {
+      background: linear-gradient(135deg, #4338ca 0%, #5b21b6 50%, #4f46e5 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-left-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 70% 30%, rgba(255,255,255,0.08) 0%, transparent 60%),
+                  radial-gradient(circle at 20% 80%, rgba(0,0,0,0.15) 0%, transparent 50%);
+    }
+    .auth-input {
+      width: 100%;
+      padding: 13px 48px 13px 44px;
+      border: 1.5px solid rgba(148,163,184,0.5);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.9);
+      color: #0f172a;
+      font-size: 15px;
+      font-family: 'Outfit', sans-serif;
+      transition: all 0.2s ease;
+      outline: none;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .auth-input:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+      background: #ffffff;
+    }
+    .dark .auth-input {
+      background: rgba(15,23,42,0.8);
+      border-color: rgba(255,255,255,0.15);
+      color: #f8fafc;
+    }
+    .dark .auth-input:focus {
+      border-color: #6366f1;
+      background: rgba(15,23,42,0.95);
+    }
+    .auth-btn-primary {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      font-weight: 700;
+      font-size: 15px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(79,70,229,0.35);
+      font-family: 'Outfit', sans-serif;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .auth-btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #4338ca, #6d28d9);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(79,70,229,0.45);
+    }
+    .auth-btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 0 2px 8px rgba(79,70,229,0.3);
+    }
+    .auth-btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 9px;
+      transition: all 0.2s ease;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      border: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-btn.active {
+      background: white;
+      color: #4f46e5;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    }
+    .dark .tab-btn.active {
+      background: rgba(79,70,229,0.2);
+      color: #818cf8;
+    }
+    .tab-btn.inactive {
+      background: transparent;
+      color: #64748b;
+    }
+    .dark .tab-btn.inactive {
+      color: #64748b;
+    }
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 15px;
+      pointer-events: none;
+    }
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 8px;
+      min-width: 40px;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .eye-btn:hover { color: #4f46e5; }
+
+    /* =====================
+       KEYFRAME ANIMATIONS
+    ===================== */
+
+    /* Page entrance */
+    @keyframes authPageIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* Left panel items stagger */
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-32px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Form card entrance from right */
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(32px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Form inner tab slide from right (signup→login) */
+    @keyframes tabSlideRight {
+      from { opacity: 0; transform: translateX(40px) scale(0.98); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    /* Form inner tab slide from left (login→signup) */
+    @keyframes tabSlideLeft {
+      from { opacity: 0; transform: translateX(-40px) scale(0.98); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    /* Blob float */
+    @keyframes blobFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%       { transform: translate(20px, -25px) scale(1.06); }
+      66%       { transform: translate(-15px, 15px) scale(0.96); }
+    }
+    @keyframes blobFloat2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%       { transform: translate(-18px, 20px) scale(1.08); }
+      66%       { transform: translate(22px, -18px) scale(0.95); }
+    }
+
+    /* Shimmer sweep on input focus */
+    @keyframes shimmerInput {
+      0%   { box-shadow: 0 0 0 3px rgba(79,70,229,0.0); }
+      40%  { box-shadow: 0 0 0 4px rgba(79,70,229,0.22); }
+      100% { box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
+    }
+
+    /* Ripple burst on button click */
+    @keyframes rippleBurst {
+      0%   { transform: translate(-50%,-50%) scale(0); opacity: 0.4; }
+      100% { transform: translate(-50%,-50%) scale(4); opacity: 0; }
+    }
+
+    /* Floating particles inside left panel */
+    @keyframes particleFloat {
+      0%   { transform: translateY(0px) rotate(0deg); opacity: 0.4; }
+      50%  { opacity: 0.8; }
+      100% { transform: translateY(-120px) rotate(360deg); opacity: 0; }
+    }
+
+    /* Left panel animated orbs */
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(1); opacity: 0.15; }
+      50%       { transform: scale(1.15); opacity: 0.25; }
+    }
+
+    /* Page exit fade */
+    @keyframes pageExit {
+      from { opacity: 1; transform: scale(1); }
+      to   { opacity: 0; transform: scale(1.03); }
+    }
+
+    /* Tab indicator slide */
+    @keyframes tabIndicatorSlide {
+      from { opacity: 0.6; transform: scaleX(0.8); }
+      to   { opacity: 1; transform: scaleX(1); }
+    }
+
+    /* Success checkmark */
+    @keyframes checkPop {
+      0%   { transform: scale(0) rotate(-45deg); opacity: 0; }
+      60%  { transform: scale(1.2) rotate(5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* =====================
+       ANIMATION CLASSES
+    ===================== */
+    .anim-page-in {
+      animation: authPageIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .anim-slide-left {
+      animation: slideInLeft 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .anim-slide-right-panel {
+      animation: slideInRight 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .tab-enter-right {
+      animation: tabSlideRight 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .tab-enter-left {
+      animation: tabSlideLeft 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Blob elements */
+    .blob-1 { animation: blobFloat  9s ease-in-out infinite; }
+    .blob-2 { animation: blobFloat2 11s ease-in-out infinite; }
+
+    /* Left panel stagger delays */
+    .stagger-1 { animation-delay: 0.05s; }
+    .stagger-2 { animation-delay: 0.15s; }
+    .stagger-3 { animation-delay: 0.25s; }
+    .stagger-4 { animation-delay: 0.35s; }
+    .stagger-5 { animation-delay: 0.45s; }
+
+    /* Auth input focus animation */
+    .auth-input:focus {
+      animation: shimmerInput 0.4s ease forwards;
+    }
+
+    /* Ripple container */
+    .auth-btn-primary {
+      overflow: hidden;
+      position: relative;
+    }
+    .btn-ripple {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.45);
+      pointer-events: none;
+      animation: rippleBurst 0.6s ease-out forwards;
+    }
+
+    /* Animated orb inside left panel */
+    .left-orb-1 {
+      position: absolute;
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
+      top: 10%; right: -60px;
+      animation: orbPulse 5s ease-in-out infinite;
+    }
+    .left-orb-2 {
+      position: absolute;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(139,92,246,0.20) 0%, transparent 70%);
+      bottom: 15%; left: -40px;
+      animation: orbPulse 7s ease-in-out infinite 1.5s;
+    }
+
+    /* Page exit overlay */
+    .page-exit-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.4s ease;
+    }
+    .page-exit-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* Floating particles */
+    .particle {
+      position: absolute;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+      animation: particleFloat linear infinite;
+    }
+
+    /* Reduce motion support */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* =====================
+       MOBILE RESPONSIVE
+    ===================== */
+    @media (max-width: 767px) {
+      /* Override global h2/h3 overrides for auth headings */
+      #signup-tab h3,
+      #login-tab h3,
+      #forgot-tab h3 {
+        font-size: 1.6rem !important;
+      }
+
+      /* Right panel fills the screen on mobile */
+      .auth-right-panel {
+        min-height: 100dvh;
+        padding-bottom: env(safe-area-inset-bottom, 16px);
+      }
+
+      /* Form card gets a nice glass card treatment on mobile */
+      .auth-form-wrapper {
+        background: rgba(255,255,255,0.92);
+        border: 1px solid rgba(226,232,240,0.8);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+        border-radius: 20px;
+        padding: 1.5rem;
+        width: 100%;
+      }
+      .dark .auth-form-wrapper {
+        background: rgba(15,22,38,0.92);
+        border: 1px solid rgba(255,255,255,0.1);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      }
+
+      /* Bigger, more finger-friendly inputs */
+      .auth-input {
+        font-size: 16px !important; /* Prevents iOS zoom on focus */
+        padding: 14px 50px 14px 44px !important;
+        border-radius: 14px;
+      }
+
+      /* Bigger submit button */
+      .auth-btn-primary {
+        padding: 16px !important;
+        font-size: 16px !important;
+        border-radius: 14px;
+        margin-top: 4px;
+      }
+
+      /* Tab buttons bigger on mobile */
+      .tab-btn {
+        padding: 12px 8px !important;
+        font-size: 14px !important;
+      }
+
+      /* Input icons scale up slightly */
+      .input-icon {
+        font-size: 16px !important;
+        left: 15px;
+      }
+
+      /* Eye button easier to tap */
+      .eye-btn {
+        min-width: 44px;
+        min-height: 44px;
+        right: 6px;
+      }
+
+      /* Footer text */
+      .auth-footer-text {
+        padding-bottom: max(1rem, env(safe-area-inset-bottom));
+      }
+
+      /* Mobile brand bar spacing */
+      .auth-mobile-brand {
+        padding: 1.25rem 1.25rem 0.75rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      #signup-tab h3,
+      #login-tab h3,
+      #forgot-tab h3 {
+        font-size: 1.4rem !important;
+      }
+      .auth-form-wrapper {
+        padding: 1.25rem 1rem;
+      }
+    }
+
+    /* Tablets: slightly narrower form card */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .auth-form-wrapper {
+        max-width: 400px;
+      }
+    }
+
+    /* Error shake animation */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      15%       { transform: translateX(-8px); }
+      30%       { transform: translateX(8px); }
+      45%       { transform: translateX(-6px); }
+      60%       { transform: translateX(6px); }
+      75%       { transform: translateX(-3px); }
+      90%       { transform: translateX(3px); }
+    }
+  </style>
+</head>
+<body class="auth-bg min-h-screen transition-colors duration-300">
+
+  <!-- Page exit overlay -->
+  <div id="page-exit-overlay" class="page-exit-overlay"></div>
+
+  <!-- Floating animated blobs (decorative) -->
+  <div class="blob-1 fixed w-96 h-96 rounded-full bg-indigo-500/10 blur-3xl -top-24 -left-24 pointer-events-none"></div>
+  <div class="blob-2 fixed w-96 h-96 rounded-full bg-violet-500/10 blur-3xl -bottom-24 -right-24 pointer-events-none"></div>
+  <div class="fixed w-64 h-64 rounded-full bg-pink-400/5 blur-3xl top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none" style="animation: blobFloat 13s ease-in-out infinite 3s;"></div>
+
+  <!-- ===== MAIN LAYOUT ===== -->
+  <div class="anim-page-in min-h-screen min-h-dvh flex flex-col md:flex-row">
+
+    <!-- ===== LEFT PANEL — Marketing (Desktop only) ===== -->
+    <div class="auth-left-panel hidden md:flex md:w-5/12 lg:w-5/12 p-10 flex-col justify-between">
+      <!-- Animated orbs inside panel -->
+      <div class="left-orb-1"></div>
+      <div class="left-orb-2"></div>
+      <!-- Floating particles -->
+      <div class="particle" style="left:20%; bottom:0; animation-duration:6s; animation-delay:0s;"></div>
+      <div class="particle" style="left:40%; bottom:0; animation-duration:8s; animation-delay:1.5s; width:6px;height:6px;"></div>
+      <div class="particle" style="left:65%; bottom:0; animation-duration:7s; animation-delay:3s;"></div>
+      <div class="particle" style="left:80%; bottom:0; animation-duration:9s; animation-delay:0.5s; width:3px;height:3px; opacity:0.3;"></div>
+
+      <div class="relative z-10">
+        <!-- Brand -->
+        <div class="anim-slide-left stagger-1 flex items-center gap-3 mb-12">
+          <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center border border-white/20" style="transition: transform 0.3s ease; cursor:default;" onmouseenter="this.style.transform='scale(1.12) rotate(-4deg)'" onmouseleave="this.style.transform=''">
+            <i class="fa-solid fa-book-bookmark text-white text-lg"></i>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-lg text-white tracking-wide">ExpenseBook</h1>
+            <p class="text-[9px] font-bold uppercase tracking-widest text-indigo-200">Pro Edition</p>
+          </div>
+        </div>
+
+        <!-- Hero copy -->
+        <div class="space-y-5">
+          <span class="anim-slide-left stagger-2 inline-block text-xs font-semibold px-3 py-1 rounded-full bg-white/10 border border-white/15 text-indigo-100">Version 2.5 · Firebase Powered</span>
+          <h2 class="anim-slide-left stagger-3 text-4xl font-black leading-tight text-white">Smart Wealth<br>Management.</h2>
+          <p class="anim-slide-left stagger-4 text-sm text-indigo-100/80 leading-relaxed max-w-xs">Track income, expenses, budgets and savings goals with beautiful dashboards built for modern personal finance.</p>
+        </div>
+
+        <!-- Feature chips -->
+        <div class="anim-slide-left stagger-5 flex flex-wrap gap-2 mt-8 text-[11px] font-semibold text-white/80">
+          <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/10 flex items-center gap-1.5 transition-all duration-200 hover:bg-white/20 hover:scale-105 cursor-default"><i class="fa-solid fa-cloud text-indigo-300"></i> Firebase Sync</span>
+          <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/10 flex items-center gap-1.5 transition-all duration-200 hover:bg-white/20 hover:scale-105 cursor-default"><i class="fa-solid fa-chart-simple text-violet-300"></i> Analytics</span>
+          <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/10 flex items-center gap-1.5 transition-all duration-200 hover:bg-white/20 hover:scale-105 cursor-default"><i class="fa-solid fa-file-pdf text-pink-300"></i> PDF Reports</span>
+          <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/10 flex items-center gap-1.5 transition-all duration-200 hover:bg-white/20 hover:scale-105 cursor-default"><i class="fa-solid fa-moon text-sky-300"></i> Dark Mode</span>
+        </div>
+      </div>
+
+      <!-- Testimonial quote at bottom -->
+      <div class="anim-slide-left relative z-10 mt-10 p-4 rounded-2xl bg-white/8 border border-white/10 transition-all duration-300 hover:bg-white/12" style="animation-delay:0.55s">
+        <p class="text-xs text-indigo-100/90 leading-relaxed italic">"ExpenseBook Pro changed how I manage my monthly finances. The analytics are incredible!"</p>
+        <p class="text-[10px] text-indigo-200/70 font-bold mt-2">— Ravi K., Small Business Owner</p>
+      </div>
+    </div>
+
+    <!-- ===== RIGHT PANEL — Auth Forms ===== -->
+    <div class="auth-right-panel flex-1 flex flex-col">
+
+      <!-- Mobile top brand bar -->
+      <div class="auth-mobile-brand md:hidden flex items-center justify-between px-5 pt-5 pb-3" style="animation: slideInRight 0.5s cubic-bezier(0.16,1,0.3,1) both;">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg transition-transform duration-300 hover:scale-110 hover:rotate-3">
+            <i class="fa-solid fa-book-bookmark text-white text-base"></i>
+          </div>
+          <div>
+            <p class="font-extrabold text-base text-slate-800 dark:text-white">ExpenseBook</p>
+            <p class="text-[9px] font-bold uppercase tracking-widest text-indigo-500">Pro Edition</p>
+          </div>
+        </div>
+        <span class="text-[10px] font-bold px-3 py-1.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">v2.5</span>
+      </div>
+
+      <!-- Form container -->
+      <div class="flex-1 flex items-center justify-center px-4 sm:px-8 py-5 md:py-12">
+        <div class="anim-slide-right-panel auth-form-wrapper w-full max-w-sm md:max-w-md">
+
+          <!-- Tab switcher (Signup / Login) -->
+          <div class="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/60 mb-7" id="tab-switcher">
+            <button id="tab-signup-btn" class="tab-btn active" onclick="showSignupForm()">Create Account</button>
+            <button id="tab-login-btn" class="tab-btn inactive" onclick="showLoginForm()">Sign In</button>
+          </div>
+
+          <!-- ===== SIGNUP FORM ===== -->
+          <div id="signup-tab" class="space-y-5">
+            <div>
+              <h3 class="text-2xl font-black text-slate-800 dark:text-white">Get Started 🚀</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Create your free account to begin tracking finances</p>
+            </div>
+
+            <form id="signup-form" onsubmit="handleSignupSubmit(event)" class="space-y-4">
+              <div class="form-field">
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Full Name</label>
+                <div class="relative">
+                  <i class="fa-regular fa-user input-icon"></i>
+                  <input type="text" id="signup-name" required class="auth-input" placeholder="e.g. Alex Mercer">
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Email Address</label>
+                <div class="relative">
+                  <i class="fa-regular fa-envelope input-icon"></i>
+                  <input type="email" id="signup-email" required class="auth-input" placeholder="name@domain.com">
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Password</label>
+                <div class="relative">
+                  <i class="fa-solid fa-lock input-icon"></i>
+                  <input type="password" id="signup-password" required class="auth-input" placeholder="Min. 6 characters" style="padding-right:44px">
+                  <button type="button" class="eye-btn" onclick="togglePasswordVisibility('signup-password', this)">
+                    <i class="fa-regular fa-eye text-sm"></i>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" id="signup-submit" class="auth-btn-primary mt-1" onclick="addRipple(event)">Create Account</button>
+            </form>
+
+            <p class="text-xs text-center text-slate-500 dark:text-slate-400">
+              Already have an account?
+              <button onclick="showLoginForm()" class="text-indigo-500 hover:text-indigo-600 font-bold ml-1 transition-colors duration-200">Sign In</button>
+            </p>
+          </div>
+
+          <!-- ===== LOGIN FORM ===== -->
+          <div id="login-tab" class="hidden space-y-5">
+            <div>
+              <h3 class="text-2xl font-black text-slate-800 dark:text-white">Welcome Back 👋</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sign in to access your financial dashboard</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+              <div class="form-field">
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Email Address</label>
+                <div class="relative">
+                  <i class="fa-regular fa-envelope input-icon"></i>
+                  <input type="email" id="login-email" required class="auth-input" placeholder="name@domain.com">
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Password</label>
+                <div class="relative">
+                  <i class="fa-solid fa-lock input-icon"></i>
+                  <input type="password" id="login-password" required class="auth-input" placeholder="••••••••" style="padding-right:44px">
+                  <button type="button" class="eye-btn" onclick="togglePasswordVisibility('login-password', this)">
+                    <i class="fa-regular fa-eye text-sm"></i>
+                  </button>
+                </div>
+                <div class="flex justify-end mt-1.5">
+                  <button type="button" onclick="showForgotPasswordForm()" class="text-xs text-indigo-500 hover:text-indigo-600 font-semibold transition-colors duration-200">Forgot Password?</button>
+                </div>
+              </div>
+              <!-- Remember Me -->
+              <label class="form-field flex items-center gap-2 cursor-pointer group">
+                <input type="checkbox" id="login-remember" checked class="w-4 h-4 rounded accent-indigo-600">
+                <span class="text-xs text-slate-600 dark:text-slate-400 font-semibold group-hover:text-indigo-500 transition-colors duration-200">Remember Me</span>
+              </label>
+              <button type="submit" id="login-submit" class="auth-btn-primary" onclick="addRipple(event)">Sign In</button>
+            </form>
+
+            <p class="text-xs text-center text-slate-500 dark:text-slate-400">
+              Don't have an account?
+              <button onclick="showSignupForm()" class="text-indigo-500 hover:text-indigo-600 font-bold ml-1 transition-colors duration-200">Sign Up</button>
+            </p>
+          </div>
+
+          <!-- ===== FORGOT PASSWORD FORM ===== -->
+          <div id="forgot-tab" class="hidden space-y-5">
+            <div>
+              <button onclick="showLoginForm()" class="flex items-center gap-1.5 text-xs text-indigo-500 hover:text-indigo-600 font-semibold mb-3 transition-all duration-200 hover:-translate-x-0.5 group">
+                <i class="fa-solid fa-arrow-left text-xs transition-transform duration-200 group-hover:-translate-x-1"></i> Back to Sign In
+              </button>
+              <h3 class="text-2xl font-black text-slate-800 dark:text-white">Forgot Password 🔑</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">We'll email you password recovery instructions</p>
+            </div>
+
+            <form id="forgot-form" onsubmit="handleForgotSubmit(event)" class="space-y-4">
+              <div class="form-field">
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Email Address</label>
+                <div class="relative">
+                  <i class="fa-regular fa-envelope input-icon"></i>
+                  <input type="email" id="forgot-email" required class="auth-input" placeholder="name@domain.com">
+                </div>
+              </div>
+              <button type="submit" id="forgot-submit" class="auth-btn-primary" onclick="addRipple(event)">Send Reset Instructions</button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Footer note -->
+      <p class="auth-footer-text text-center text-[11px] text-slate-400 pb-12 px-4 space-y-1">
+        <span>🔒 Your data is encrypted and securely stored via Firebase</span><br>
+        <span class="text-indigo-500 dark:text-indigo-400 font-bold block mt-1">Developed by Thakkar Darshan</span>
+      </p>
+    </div>
+
+  </div>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-3 pointer-events-none max-w-xs w-full"></div>
+
+  <script src="js/app.js?v=3.0.0"></script>
+  <script>
+    /* ============================================
+       ANIMATION HELPERS
+    ============================================ */
+
+    // Track which tab is active for slide direction
+    let _currentTab = 'signup'; // 'signup' | 'login' | 'forgot'
+
+    // Animate a tab in with correct slide direction
+    function animateTabIn(el, direction) {
+      el.classList.remove('hidden');
+      el.style.animation = 'none';
+      // Force reflow
+      void el.offsetWidth;
+      el.style.animation = direction === 'right'
+        ? 'tabSlideRight 0.38s cubic-bezier(0.16,1,0.3,1) both'
+        : 'tabSlideLeft 0.38s cubic-bezier(0.16,1,0.3,1) both';
+    }
+
+    // Animate a tab out then hide (timeout-based — avoids bubbled animationend from children)
+    function animateTabOut(el, direction, callback) {
+      const outAnim = direction === 'right'
+        ? 'tabSlideLeft 0.25s cubic-bezier(0.4,0,1,1) both'
+        : 'tabSlideRight 0.25s cubic-bezier(0.4,0,1,1) both';
+      // Force reflow so animation always restarts cleanly
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = outAnim;
+      // Use timeout — avoids animationend bubbling up from ripple children
+      setTimeout(() => {
+        el.classList.add('hidden');
+        el.style.animation = '';
+        if (callback) callback();
+      }, 260);
+    }
+
+    // Stagger form fields on entrance
+    function staggerFormFields(tabEl) {
+      const fields = tabEl.querySelectorAll('.form-field, form > div, form > label, form > button');
+      fields.forEach((f, i) => {
+        f.style.opacity = '0';
+        f.style.transform = 'translateY(12px)';
+        setTimeout(() => {
+          f.style.transition = 'opacity 0.3s ease, transform 0.3s cubic-bezier(0.16,1,0.3,1)';
+          f.style.opacity = '';
+          f.style.transform = '';
+        }, 80 + i * 60);
+      });
+    }
+
+    /* ============================================
+       TAB SWITCHERS
+    ============================================ */
+    function showLoginForm() {
+      if (_currentTab === 'login') return;
+      const prev = document.getElementById(_currentTab + '-tab');
+      const next = document.getElementById('login-tab');
+      const dir = _currentTab === 'signup' ? 'right' : 'left';
+
+      animateTabOut(prev, dir, () => {
+        animateTabIn(next, dir);
+        staggerFormFields(next);
+      });
+
+      document.getElementById('tab-login-btn').className = 'tab-btn active';
+      document.getElementById('tab-signup-btn').className = 'tab-btn inactive';
+      document.getElementById('tab-switcher').classList.remove('hidden');
+      _currentTab = 'login';
+    }
+
+    function showSignupForm() {
+      if (_currentTab === 'signup') return;
+      const prev = document.getElementById(_currentTab + '-tab');
+      const next = document.getElementById('signup-tab');
+      const dir = 'left';
+
+      animateTabOut(prev, dir, () => {
+        animateTabIn(next, dir);
+        staggerFormFields(next);
+      });
+
+      document.getElementById('tab-signup-btn').className = 'tab-btn active';
+      document.getElementById('tab-login-btn').className = 'tab-btn inactive';
+      document.getElementById('tab-switcher').classList.remove('hidden');
+      _currentTab = 'signup';
+    }
+
+    function showForgotPasswordForm() {
+      if (_currentTab === 'forgot') return;
+      const prev = document.getElementById(_currentTab + '-tab');
+      const next = document.getElementById('forgot-tab');
+
+      animateTabOut(prev, 'right', () => {
+        animateTabIn(next, 'right');
+        staggerFormFields(next);
+      });
+
+      document.getElementById('tab-switcher').classList.add('hidden');
+      _currentTab = 'forgot';
+    }
+
+    /* ============================================
+       BUTTON RIPPLE EFFECT
+    ============================================ */
+    function addRipple(e) {
+      const btn = e.currentTarget;
+      const ripple = document.createElement('span');
+      ripple.className = 'btn-ripple';
+      const rect = btn.getBoundingClientRect();
+      ripple.style.left = (e.clientX - rect.left) + 'px';
+      ripple.style.top  = (e.clientY - rect.top) + 'px';
+      btn.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove());
+    }
+
+    /* ============================================
+       PAGE ENTRANCE — stagger signup form fields
+    ============================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedEmail = localStorage.getItem("eb_remember_email");
+      const savedPass = localStorage.getItem("eb_remember_password");
+      const savedRemember = localStorage.getItem("eb_remember");
+
+      if (savedRemember === "true" && savedEmail) {
+        // Switch to login tab immediately without animation on initial load
+        _currentTab = 'login';
+        document.getElementById('signup-tab').classList.add('hidden');
+        document.getElementById('login-tab').classList.remove('hidden');
+        document.getElementById('tab-login-btn').className = 'tab-btn active';
+        document.getElementById('tab-signup-btn').className = 'tab-btn inactive';
+
+        document.getElementById("login-email").value = savedEmail;
+        if (savedPass) {
+          document.getElementById("login-password").value = savedPass;
+        }
+        document.getElementById("login-remember").checked = true;
+
+        setTimeout(() => staggerFormFields(document.getElementById('login-tab')), 350);
+      } else {
+        setTimeout(() => staggerFormFields(document.getElementById('signup-tab')), 350);
+      }
+    });
+
+    // Form handlers
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value;
+      const pass = document.getElementById("login-password").value;
+      const remember = document.getElementById("login-remember").checked;
+      const btn = document.getElementById("login-submit");
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = "Authenticating...";
+
+      window.ExpenseBook.login(email, pass)
+        .then((u) => {
+          if (remember) {
+            localStorage.setItem("eb_remember_email", email);
+            localStorage.setItem("eb_remember_password", pass);
+            localStorage.setItem("eb_remember", "true");
+          } else {
+            localStorage.removeItem("eb_remember_email");
+            localStorage.removeItem("eb_remember_password");
+            localStorage.removeItem("eb_remember");
+          }
+          showToast("Welcome Back", `Signed in as ${u.name}. Redirecting...`, "success");
+          // Page exit animation before redirect
+          setTimeout(() => {
+            const overlay = document.getElementById('page-exit-overlay');
+            overlay.classList.add('active');
+            setTimeout(() => { window.location.href = "dashboard.html"; }, 400);
+          }, 700);
+        })
+        .catch(err => {
+          showToast("Access Denied", err.message, "danger");
+          // Shake animation on error
+          const form = document.getElementById('login-form');
+          form.style.animation = 'none';
+          void form.offsetWidth;
+          form.style.animation = 'shake 0.4s cubic-bezier(0.36,0.07,0.19,0.97) both';
+          btn.disabled = false; btn.textContent = orig;
+        });
+    }
+
+    function handleSignupSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("signup-name").value;
+      const email = document.getElementById("signup-email").value;
+      const pass = document.getElementById("signup-password").value;
+      const btn = document.getElementById("signup-submit");
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = "Creating Account...";
+
+      window.ExpenseBook.signup(name, email, pass)
+        .then(() => {
+          showToast("Account Created", "Registered! Please sign in now.", "success");
+          // Success pulse on button
+          btn.textContent = '✓ Account Created!';
+          btn.style.background = 'linear-gradient(135deg, #16a34a, #15803d)';
+          setTimeout(() => {
+            showLoginForm();
+            document.getElementById("login-email").value = email;
+            document.getElementById("login-password").focus();
+            btn.disabled = false;
+            btn.textContent = orig;
+            btn.style.background = '';
+          }, 1500);
+        })
+        .catch(err => {
+          showToast("Registration Failed", err.message, "danger");
+          // Shake on error
+          const form = document.getElementById('signup-form');
+          form.style.animation = 'none';
+          void form.offsetWidth;
+          form.style.animation = 'shake 0.4s cubic-bezier(0.36,0.07,0.19,0.97) both';
+          btn.disabled = false; btn.textContent = orig;
+        });
+    }
+
+    function handleForgotSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("forgot-email").value;
+      const btn = document.getElementById("forgot-submit");
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = "Sending...";
+
+      window.ExpenseBook.resetPassword(email)
+        .then(() => {
+          showToast("Email Sent", "Check your inbox for reset instructions.", "success");
+          setTimeout(() => { showLoginForm(); btn.disabled = false; btn.textContent = orig; }, 2000);
+        })
+        .catch(err => {
+          showToast("Error", err.message, "danger");
+          btn.disabled = false; btn.textContent = orig;
+        });
+    }
+
+    function togglePasswordVisibility(fieldId, btn) {
+      const input = document.getElementById(fieldId);
+      const icon = btn.querySelector("i");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.classList.replace("fa-eye", "fa-eye-slash");
+      } else {
+        input.type = "password";
+        icon.classList.replace("fa-eye-slash", "fa-eye");
+      }
+    }
+  </script>
+</body>
+</html>
+

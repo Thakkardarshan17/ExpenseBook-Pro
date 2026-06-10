@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ExpenseBook Pro - Calendar</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4f46e5',
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="shortcut icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css?v=3.0.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=3.0.0">
+</head>
+<body class="bg-slate-50 dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- Desktop Sidebar -->
+  <aside id="desktop-sidebar" class="hidden md:block fixed left-0 top-0 bottom-0 w-64 glass-sidebar z-30"></aside>
+
+  <!-- Mobile Bottom Nav -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 h-16 glass-panel border-t border-slate-200 dark:border-slate-800/80 z-30"></nav>
+
+  <!-- Main View -->
+  <main class="md:pl-64 min-h-screen pb-24 md:pb-8">
+    
+    <!-- Top Header -->
+    <header id="app-header" class="px-6 py-4 border-b border-slate-200 dark:border-slate-800/40 bg-white/20 dark:bg-[#0b0f19]/30 backdrop-blur-md sticky top-0 z-20"></header>
+
+    <!-- Content Area -->
+    <div class="p-6 space-y-6">
+      
+      <!-- Calendar Controls and Title -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-800 dark:text-white" data-i18n="calendar">Interactive Calendar</h3>
+          <p class="text-xs text-slate-400">View daily totals and logs in a monthly overview calendar</p>
+        </div>
+
+        <!-- Month Switcher Controls -->
+        <div class="flex items-center justify-between sm:justify-end gap-3 glass-panel p-2 rounded-2xl border border-slate-200 dark:border-slate-800/80 max-w-xs w-full sm:w-auto">
+          <button onclick="prevMonth()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-500/10 transition">
+            <i class="fa-solid fa-chevron-left text-xs"></i>
+          </button>
+          <span id="calendar-month-year" class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider px-3 select-none">June 2026</span>
+          <button onclick="nextMonth()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-500/10 transition">
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Calendar Grid Sheet -->
+      <div class="glass-panel rounded-3xl border border-slate-200 dark:border-slate-800/80 overflow-hidden shadow-md">
+        
+        <!-- Weekdays header -->
+        <div class="grid grid-cols-7 border-b border-slate-100 dark:border-slate-800/60 bg-slate-500/5 py-3 text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+          <div>Sun</div>
+          <div>Mon</div>
+          <div>Tue</div>
+          <div>Wed</div>
+          <div>Thu</div>
+          <div>Fri</div>
+          <div>Sat</div>
+        </div>
+
+        <!-- Cells container -->
+        <div id="calendar-days-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800/40">
+          <!-- Injected dynamically -->
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- DAILY TRANSACTION DETAILS MODAL -->
+  <div id="day-details-modal" class="fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50 hidden">
+    <div class="w-full max-w-md glass-panel rounded-3xl p-6 modal-content-anim shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/60 pb-3">
+        <div>
+          <h3 class="font-bold text-base text-slate-800 dark:text-white" id="modal-details-date">June 8, 2026</h3>
+          <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Transaction Details</p>
+        </div>
+        <button onclick="closeDayModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Transaction rows -->
+      <div id="modal-details-list" class="space-y-3 max-h-64 overflow-y-auto">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-3 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="js/app.js?v=3.0.0"></script>
+  <script>
+    let currentCalDate = new Date(2026, 5, 8); // Start at June 2026 based on mock timelines
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCalendar();
+    });
+
+    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+    function renderCalendar() {
+      const year = currentCalDate.getFullYear();
+      const month = currentCalDate.getMonth();
+
+      // Update switcher title
+      document.getElementById("calendar-month-year").textContent = `${monthNames[month]} ${year}`;
+
+      const grid = document.getElementById("calendar-days-grid");
+      grid.innerHTML = "";
+
+      // First day of month
+      const firstDay = new Date(year, month, 1);
+      const startDayOfWeek = firstDay.getDay(); // 0 is Sunday, 6 is Saturday
+
+      // Total days in month
+      const totalDays = new Date(year, month + 1, 0).getDate();
+
+      // Total days in previous month
+      const prevTotalDays = new Date(year, month, 0).getDate();
+
+      const txs = window.ExpenseBook.getTransactions();
+      const currencySymbol = getCurrencySymbol();
+
+      // 1. Render empty cells/padding representing previous month ending days
+      for (let i = startDayOfWeek - 1; i >= 0; i--) {
+        const dayNum = prevTotalDays - i;
+        const cell = document.createElement("div");
+        cell.className = "calendar-grid-day p-2 text-slate-300 dark:text-slate-700 bg-slate-500/5 select-none opacity-40";
+        cell.innerHTML = `<span class="text-xs font-bold">${dayNum}</span>`;
+        grid.appendChild(cell);
+      }
+
+      // 2. Render actual month days
+      for (let day = 1; day <= totalDays; day++) {
+        const cell = document.createElement("div");
+        cell.className = "calendar-grid-day p-2 border-slate-100 dark:border-slate-800/40 relative flex flex-col justify-between cursor-pointer";
+        
+        // Formulate date string
+        const mStr = String(month + 1).padStart(2, '0');
+        const dStr = String(day).padStart(2, '0');
+        const dateKey = `${year}-${mStr}-${dStr}`;
+
+        // Find day's transactions
+        const dayTxs = txs.filter(t => t.date === dateKey);
+
+        let incomeSum = 0;
+        let expenseSum = 0;
+
+        dayTxs.forEach(t => {
+          const amt = parseFloat(t.amount || 0);
+          if (t.type === "income") incomeSum += amt;
+          else expenseSum += amt;
+        });
+
+        // Cell contents
+        let pillsHTML = "";
+        if (incomeSum > 0) {
+          pillsHTML += `<span class="text-[9px] font-black text-emerald-500 block truncate">+${currencySymbol}${incomeSum.toFixed(0)}</span>`;
+        }
+        if (expenseSum > 0) {
+          pillsHTML += `<span class="text-[9px] font-black text-red-500 block truncate">-${currencySymbol}${expenseSum.toFixed(0)}</span>`;
+        }
+
+        cell.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">${day}</span>
+            ${dayTxs.length > 0 ? `<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>` : ""}
+          </div>
+          <div class="mt-2 space-y-0.5">
+            ${pillsHTML}
+          </div>
+        `;
+
+        cell.onclick = () => openDayDetailsModal(dateKey, dayTxs);
+        grid.appendChild(cell);
+      }
+
+      // 3. Render padding cells representing next month start days
+      const totalCellsFilled = startDayOfWeek + totalDays;
+      const remainingCellsNeeded = 42 - totalCellsFilled; // 6 rows * 7 days = 42 cells total for grid stability
+
+      for (let day = 1; day <= remainingCellsNeeded; day++) {
+        const cell = document.createElement("div");
+        cell.className = "calendar-grid-day p-2 text-slate-300 dark:text-slate-700 bg-slate-500/5 select-none opacity-40";
+        cell.innerHTML = `<span class="text-xs font-bold">${day}</span>`;
+        grid.appendChild(cell);
+      }
+    }
+
+    function prevMonth() {
+      currentCalDate.setMonth(currentCalDate.getMonth() - 1);
+      renderCalendar();
+    }
+
+    function nextMonth() {
+      currentCalDate.setMonth(currentCalDate.getMonth() + 1);
+      renderCalendar();
+    }
+
+    // Modal drawer detailing day transactions
+    function openDayDetailsModal(dateStr, dayTxs) {
+      const parsedDate = new Date(dateStr);
+      document.getElementById("modal-details-date").textContent = parsedDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+      const listContainer = document.getElementById("modal-details-list");
+      listContainer.innerHTML = "";
+
+      if (dayTxs.length === 0) {
+        listContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No logs recorded on this date.</p>`;
+      } else {
+        const currencySymbol = getCurrencySymbol();
+        dayTxs.forEach(t => {
+          const isInc = t.type === "income";
+          const amtColor = isInc ? "text-emerald-500" : "text-red-500";
+          const bgBadge = isInc ? "bg-emerald-500/10 text-emerald-500" : "bg-red-500/10 text-red-500";
+          const prefix = isInc ? "+" : "-";
+
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between p-3 rounded-2xl bg-slate-500/5 hover:bg-slate-500/10 transition";
+          row.innerHTML = `
+            <div>
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-200">${escapeHTML(t.title)}</p>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${bgBadge} inline-block mt-1">${escapeHTML(t.category)}</span>
+            </div>
+            <div class="text-right">
+              <p class="text-xs font-black ${amtColor}">${prefix}${currencySymbol}${parseFloat(t.amount).toFixed(2)}</p>
+              <span class="text-[9px] text-slate-400 font-semibold">${escapeHTML(t.paymentMethod || "-")}</span>
+            </div>
+          `;
+          listContainer.appendChild(row);
+        });
+      }
+
+      document.getElementById("day-details-modal").classList.remove("hidden");
+    }
+
+    function closeDayModal() {
+      document.getElementById("day-details-modal").classList.add("hidden");
+    }
+
+    function escapeHTML(str) {
+      if (!str) return "";
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
+

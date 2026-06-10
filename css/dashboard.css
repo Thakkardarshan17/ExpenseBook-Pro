@@ -1,0 +1,141 @@
+/* Sidebar Navigation Item Hover & Active Effects */
+.nav-item {
+  position: relative;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10%;
+  height: 80%;
+  width: 4px;
+  background-color: var(--primary);
+  border-radius: 0 4px 4px 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+}
+
+.nav-item.active {
+  background: rgba(79, 70, 229, 0.08);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.nav-item.active::before {
+  transform: scaleX(1);
+}
+
+.nav-item:hover:not(.active) {
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--text-main);
+}
+
+.dark .nav-item.active {
+  background: rgba(79, 70, 229, 0.15);
+}
+
+/* Dashboard Premium Glassmorphism Card Styling */
+.gradient-card-primary, .gradient-card-success, .gradient-card-danger, .gradient-card-warning, .gradient-card-info {
+  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease !important;
+  will-change: background-color, box-shadow, border-color;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+.gradient-card-primary {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.7) 0%, rgba(49, 46, 129, 0.8) 100%) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 32px 0 rgba(79, 70, 229, 0.2), inset 0 1px 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+.gradient-card-primary:hover {
+  box-shadow: 0 16px 40px rgba(79, 70, 229, 0.35), inset 0 1px 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+.gradient-card-success {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.7) 0%, rgba(6, 78, 59, 0.8) 100%) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 32px 0 rgba(16, 185, 129, 0.2), inset 0 1px 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+.gradient-card-success:hover {
+  box-shadow: 0 16px 40px rgba(16, 185, 129, 0.35), inset 0 1px 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+.gradient-card-danger {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.7) 0%, rgba(127, 29, 29, 0.8) 100%) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 32px 0 rgba(239, 68, 68, 0.2), inset 0 1px 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+.gradient-card-danger:hover {
+  box-shadow: 0 16px 40px rgba(239, 68, 68, 0.35), inset 0 1px 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+.gradient-card-warning {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.7) 0%, rgba(120, 53, 15, 0.8) 100%) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 32px 0 rgba(245, 158, 11, 0.2), inset 0 1px 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+.gradient-card-warning:hover {
+  box-shadow: 0 16px 40px rgba(245, 158, 11, 0.35), inset 0 1px 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+.gradient-card-info {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.7) 0%, rgba(8, 51, 68, 0.8) 100%) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 32px 0 rgba(6, 182, 212, 0.2), inset 0 1px 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+.gradient-card-info:hover {
+  box-shadow: 0 16px 40px rgba(6, 182, 212, 0.35), inset 0 1px 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Floating Action Button (FAB) and pulse animation */
+.fab-btn {
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
+  transition: all 0.2s ease;
+}
+
+.fab-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.6);
+}
+
+/* Chart Canvas container sizes */
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 250px;
+}
+
+/* Alert Banner design */
+.alert-banner {
+  border-left: 4px solid;
+  animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Custom Modal Animations */
+.modal-backdrop {
+  backdrop-filter: blur(8px);
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.modal-content-anim {
+  animation: fadeInUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}

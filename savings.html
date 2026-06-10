@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ExpenseBook Pro - Savings Goals</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4f46e5',
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="shortcut icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css?v=3.0.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=3.0.0">
+</head>
+<body class="bg-slate-50 dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- Desktop Sidebar -->
+  <aside id="desktop-sidebar" class="hidden md:block fixed left-0 top-0 bottom-0 w-64 glass-sidebar z-30"></aside>
+
+  <!-- Mobile Bottom Nav -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 h-16 glass-panel border-t border-slate-200 dark:border-slate-800/80 z-30"></nav>
+
+  <!-- Main View -->
+  <main class="md:pl-64 min-h-screen pb-24 md:pb-8">
+    
+    <!-- Top Header -->
+    <header id="app-header" class="px-6 py-4 border-b border-slate-200 dark:border-slate-800/40 bg-white/20 dark:bg-[#0b0f19]/30 backdrop-blur-md sticky top-0 z-20"></header>
+
+    <!-- Content Area -->
+    <div class="p-6 space-y-6">
+      
+      <!-- Top Title and Create button -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-800 dark:text-white" data-i18n="savingsGoals">Savings Goals</h3>
+          <p class="text-xs text-slate-400">Establish and add funds towards your long term targets</p>
+        </div>
+        
+        <button onclick="openCreateGoalModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 hover:from-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-500/20 flex items-center gap-2 transition">
+          <i class="fa-solid fa-plus text-xs"></i> Establish Goal
+        </button>
+      </div>
+
+      <!-- Savings Goals Listings Table -->
+      <div class="glass-panel rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800/80 shadow-md">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-100 dark:border-slate-800/80 text-[10px] text-slate-400 font-bold uppercase tracking-wider bg-slate-500/5">
+                <th class="py-3.5 px-4" data-i18n="goalName">Goal Name</th>
+                <th class="py-3.5 px-4" data-i18n="targetAmount">Target Amount</th>
+                <th class="py-3.5 px-4" data-i18n="currentSavings">Current Savings</th>
+                <th class="py-3.5 px-4" data-i18n="progress">Progress</th>
+                <th class="py-3.5 px-4" data-i18n="deadline">Deadline</th>
+                <th class="py-3.5 px-4 text-right" data-i18n="actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="savings-list">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- CREATE SAVINGS GOAL MODAL -->
+  <div id="create-goal-modal" class="fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50 hidden">
+    <div class="w-full max-w-md glass-panel rounded-3xl p-6 modal-content-anim shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg text-slate-800 dark:text-white" data-i18n="createGoal">Create Savings Goal</h3>
+        <button onclick="closeCreateGoalModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Templates Quick Suggestion list -->
+      <div class="mb-4 space-y-3">
+        <label class="block text-xs font-semibold text-slate-400 uppercase" data-i18n="quickSuggestions">Quick Suggestion Templates</label>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="selectTemplate('Emergency Fund', 50000)" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-500 text-[10px] font-bold hover:bg-indigo-500/20 transition">🚨 Emergency Fund</button>
+          <button type="button" onclick="selectTemplate('New Laptop', 60000)" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-500 text-[10px] font-bold hover:bg-indigo-500/20 transition">💻 New Laptop</button>
+          <button type="button" onclick="selectTemplate('Vacation Trip', 40000)" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-500 text-[10px] font-bold hover:bg-indigo-500/20 transition">✈️ Vacation</button>
+          <button type="button" onclick="selectTemplate('Car Downpayment', 200000)" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-500 text-[10px] font-bold hover:bg-indigo-500/20 transition">🚗 Buy Car</button>
+        </div>
+        <div>
+          <select onchange="if(this.value) { const parts = this.value.split('|'); selectTemplate(parts[0], parseFloat(parts[1])); this.value = ''; }" class="w-full custom-input px-3 py-2 text-xs">
+            <option value="" data-i18n="chooseTemplate">Or choose from 100+ templates...</option>
+            <optgroup label="🚨 Emergency & Health" data-i18n="emergencyHealth">
+              <option value="Emergency Fund|50000">🚨 Emergency Fund (₹50,000)</option>
+              <option value="Medical Emergency Fund|25000">🏥 Medical Emergency Fund (₹25,000)</option>
+              <option value="Health Insurance Premium|15000">🛡️ Health Insurance Premium (₹15,000)</option>
+              <option value="Dental Care|10000">🦷 Dental Care (₹10,000)</option>
+              <option value="Pet Emergency|12000">🐾 Pet Emergency (₹12,000)</option>
+              <option value="Car Repair Fund|8000">🔧 Car Repair Fund (₹8,000)</option>
+              <option value="Home Repair|20000">🏠 Home Repair (₹20,000)</option>
+              <option value="Medical Deductibles|5000">💊 Medical Deductibles (₹5,000)</option>
+              <option value="Vision & Glasses Fund|6000">👓 Vision & Glasses Fund (₹6,000)</option>
+              <option value="Prescription Meds Reserve|4000">💊 Prescription Meds Reserve (₹4,000)</option>
+              <option value="Annual Physical Exams|3000">🩺 Annual Physical Exams (₹3,000)</option>
+              <option value="Mental Health Support|15000">🧠 Mental Health Support (₹15,000)</option>
+            </optgroup>
+            <optgroup label="💻 Tech & Gadgets" data-i18n="techGadgets">
+              <option value="New Laptop|60000">💻 New Laptop (₹60,000)</option>
+              <option value="Premium Smartphone|80000">📱 Premium Smartphone (₹80,000)</option>
+              <option value="Smartwatch|15000">⌚ Smartwatch (₹15,000)</option>
+              <option value="Gaming Console|45000">🎮 Gaming Console (₹45,000)</option>
+              <option value="Tablet/iPad|40000">📟 Tablet/iPad (₹40,000)</option>
+              <option value="DSLR Camera|55000">📷 DSLR Camera (₹55,000)</option>
+              <option value="Noise-Cancelling Headphones|25000">🎧 Noise-Cancelling Headphones (₹25,000)</option>
+              <option value="VR Headset|35000">🕶️ VR Headset (₹35,000)</option>
+              <option value="Smart Home Setup|18000">🎛️ Smart Home Setup (₹18,000)</option>
+              <option value="Mechanical Keyboard & Mouse|8000">⌨️ Keyboard & Mouse (₹8,000)</option>
+              <option value="Dual Monitor Setup|20000">🖥️ Dual Monitor Setup (₹20,000)</option>
+              <option value="Wireless Earbuds|12000">🎵 Wireless Earbuds (₹12,000)</option>
+            </optgroup>
+            <optgroup label="✈️ Travel & Adventure" data-i18n="travelAdventure">
+              <option value="Summer Vacation|40000">🌴 Summer Vacation (₹40,000)</option>
+              <option value="International Euro Trip|250000">🇪🇺 International Euro Trip (₹2,50,000)</option>
+              <option value="Weekend Getaway|12000">🏕️ Weekend Getaway (₹12,000)</option>
+              <option value="Cruise Trip|120000">🚢 Cruise Trip (₹1,20,000)</option>
+              <option value="Backpacking Trip|18000">🎒 Backpacking Trip (₹18,000)</option>
+              <option value="Trekking Gear|10000">🥾 Trekking Gear (₹10,000)</option>
+              <option value="Honeymoon|150000">💞 Honeymoon (₹1,50,000)</option>
+              <option value="Ski Resort Trip|60000">⛷️ Ski Resort Trip (₹60,000)</option>
+              <option value="Road Trip Fund|15000">🚗 Road Trip Fund (₹15,000)</option>
+              <option value="Disney Park Trip|80000">🏰 Disney Park Trip (₹80,000)</option>
+              <option value="Scuba Diving Certification|30000">🤿 Scuba Certification (₹30,000)</option>
+              <option value="Solo Adventure Fund|25000">🧗 Solo Adventure Fund (₹25,000)</option>
+            </optgroup>
+            <optgroup label="🚗 Vehicles & Transit" data-i18n="vehiclesTransit">
+              <option value="Buy a Car|800000">🚗 Buy a Car (₹8,00,000)</option>
+              <option value="Buy a Motorcycle|150000">🏍️ Buy a Motorcycle (₹1,50,000)</option>
+              <option value="E-Bike|60000">🚲 E-Bike (₹60,000)</option>
+              <option value="Car Downpayment|200000">🚘 Car Downpayment (₹2,00,000)</option>
+              <option value="Car Insurance Premium|22000">📄 Car Insurance Premium (₹22,000)</option>
+              <option value="Annual Car Maintenance|10000">🛠️ Annual Car Maintenance (₹10,000)</option>
+              <option value="Bicycle|15000">🚴 Bicycle (₹15,000)</option>
+              <option value="Tires Replacement Fund|12000">🛞 Tires Replacement Fund (₹12,000)</option>
+              <option value="Public Transport Pass|5000">🎫 Public Transport Pass (₹5,000)</option>
+              <option value="Car Customization/Wrap|35000">🎨 Car Customization/Wrap (₹35,000)</option>
+            </optgroup>
+            <optgroup label="🏠 Home & Living" data-i18n="homeLiving">
+              <option value="House Downpayment|1000000">🏢 House Downpayment (₹10,00,000)</option>
+              <option value="Bedroom Furniture|35000">🛏️ Bedroom Furniture (₹35,000)</option>
+              <option value="Smart TV|30000">📺 Smart TV (₹30,000)</option>
+              <option value="Home Renovation|200000">🔨 Home Renovation (₹2,00,000)</option>
+              <option value="Rent Security Deposit|50000">🔑 Rent Security Deposit (₹50,000)</option>
+              <option value="Kitchen Appliance Upgrade|25000">🍳 Kitchen Appliance Upgrade (₹25,000)</option>
+              <option value="Sofa Set|25000">🛋️ Sofa Set (₹25,000)</option>
+              <option value="Washing Machine & Dryer|35000">🧺 Washing Machine & Dryer (₹35,000)</option>
+              <option value="Double-Door Refrigerator|40000">🧊 Double-Door Refrigerator (₹40,000)</option>
+              <option value="Backyard Garden Setup|8000">🏡 Backyard Garden Setup (₹8,000)</option>
+              <option value="Robot Vacuum Cleaner|22000">🧹 Robot Vacuum Cleaner (₹22,000)</option>
+              <option value="Air Conditioner|32000">❄️ Air Conditioner (₹32,000)</option>
+            </optgroup>
+            <optgroup label="🎓 Education & Career" data-i18n="educationCareer">
+              <option value="College Tuition|180000">🏫 College Tuition (₹1,80,000)</option>
+              <option value="Professional Certifications|15000">📜 Professional Certifications (₹15,000)</option>
+              <option value="Gym Membership|12000">🏋️ Gym Membership (₹12,000)</option>
+              <option value="Books & Learning Resources|5000">📚 Books & Learning Resources (₹5,000)</option>
+              <option value="Coding Bootcamp|75000">💻 Coding Bootcamp (₹75,000)</option>
+              <option value="Language Learning App Subscription|3000">🗣️ Language App Sub (₹3,000)</option>
+              <option value="Online Course Subscription|8000">📖 Online Course Subscription (₹8,000)</option>
+              <option value="Higher Studies Fund|300000">🎓 Higher Studies Fund (₹3,00,000)</option>
+              <option value="Tech Conference Ticket|25000">🎟️ Tech Conference Ticket (₹25,000)</option>
+              <option value="Professional Resume Writing|2500">📄 Resume Writing (₹2,500)</option>
+            </optgroup>
+            <optgroup label="🎉 Life Events & Gifting" data-i18n="lifeEventsGifting">
+              <option value="Wedding Fund|500000">💍 Wedding Fund (₹5,00,000)</option>
+              <option value="Milestone Birthday Bash|25000">🎂 Milestone Birthday Bash (₹25,000)</option>
+              <option value="Partner's Anniversary Gift|10000">🎁 Partner's Anniversary Gift (₹10,000)</option>
+              <option value="Christmas/Holiday Shopping|15000">🎄 Holiday Shopping (₹15,000)</option>
+              <option value="Baby Fund|100000">👶 Baby Fund (₹1,00,000)</option>
+              <option value="Family Reunion Gathering|20000">👨‍👩‍👧‍👦 Family Reunion Gathering (₹20,000)</option>
+              <option value="Mother's Day Special Gift|5000">💝 Mother's Day Special Gift (₹5,000)</option>
+              <option value="Father's Day Special Gift|5000">👔 Father's Day Special Gift (₹5,000)</option>
+              <option value="Friends Wedding Gift|4000">🎁 Friends Wedding Gift (₹4,000)</option>
+              <option value="Charity Donation Goal|10000">🤲 Charity Donation Goal (₹10,000)</option>
+            </optgroup>
+            <optgroup label="💰 Investments & Future" data-i18n="investmentsFuture">
+              <option value="Stocks Portfolio|50000">📈 Stocks Portfolio (₹50,000)</option>
+              <option value="Crypto Portfolio|20000">🪙 Crypto Portfolio (₹20,000)</option>
+              <option value="Income Tax Provision|30000">📝 Income Tax Provision (₹30,000)</option>
+              <option value="Retirement Fund|1200000">👴 Retirement Fund (₹12,00,000)</option>
+              <option value="Business Startup Seed|150000">🚀 Business Startup Seed (₹1,50,000)</option>
+              <option value="Gold Purchase|65000">🪙 Gold Purchase (₹65,000)</option>
+              <option value="Real Estate Fund|500000">🏢 Real Estate Fund (₹5,00,000)</option>
+              <option value="Mutual Fund SIP Accumulator|60000">📊 Mutual Fund SIP (₹60,000)</option>
+              <option value="Government Bonds Purchase|40000">📜 Government Bonds Purchase (₹40,000)</option>
+              <option value="Kids Trust Fund Starter|100000">👶 Kids Trust Fund Starter (₹1,00,000)</option>
+            </optgroup>
+            <optgroup label="🛍️ Shopping & Lifestyle" data-i18n="shoppingLifestyle">
+              <option value="Designer Clothes Wardrobe|30000">🛍️ Designer Wardrobe (₹30,000)</option>
+              <option value="Luxury Watch|120000">⌚ Luxury Watch (₹1,20,000)</option>
+              <option value="Leather Jacket|12000">🧥 Leather Jacket (₹12,000)</option>
+              <option value="Premium Skincare Routine|6000">🧴 Premium Skincare (₹6,000)</option>
+              <option value="Concert/Festivals Tickets|10000">🎟️ Concert Tickets (₹10,000)</option>
+              <option value="Fine Dining Experience|8000">🍽️ Fine Dining Experience (₹8,000)</option>
+              <option value="Designer Handbag|50000">👜 Designer Handbag (₹50,000)</option>
+              <option value="Sports Shoes / Sneakers|9000">👟 Sports Shoes / Sneakers (₹9,000)</option>
+              <option value="Spa & Massage Retreat|5000">💆 Spa & Massage Retreat (₹5,000)</option>
+              <option value="Smart Suit/Tuxedo|18000">👔 Smart Suit/Tuxedo (₹18,000)</option>
+            </optgroup>
+            <optgroup label="👶 Kids & Family" data-i18n="kidsFamily">
+              <option value="School Uniforms & Supplies|8000">🎒 School Uniforms & Supplies (₹8,000)</option>
+              <option value="Summer Camp Fees|25000">⛺ Summer Camp Fees (₹25,000)</option>
+              <option value="Baby Stroller & Crib|15000">👶 Baby Stroller & Crib (₹15,000)</option>
+              <option value="Toys & Games Chest|6000">🧸 Toys & Games Chest (₹6,000)</option>
+              <option value="Kids Birthday Party|15000">🎂 Kids Birthday Party (₹15,000)</option>
+              <option value="Family Portrait Session|10000">📸 Family Portrait Session (₹10,000)</option>
+              <option value="Kids Music/Art Lessons|20000">🎨 Music/Art Lessons (₹20,000)</option>
+              <option value="Playground Set|18000">🛝 Playground Set (₹18,000)</option>
+              <option value="Kids Sports Club Membership|12000">⚽ Sports Club Membership (₹12,000)</option>
+              <option value="Baby Shower Celebration|20000">🤰 Baby Shower Celebration (₹20,000)</option>
+            </optgroup>
+            <optgroup label="🚀 Business & Side Hustle" data-i18n="businessSideHustle">
+              <option value="High-Performance Office Chair|15000">🪑 High-Perf Office Chair (₹15,000)</option>
+              <option value="Ergonomic Desk / Standing Desk|22000">↕️ Standing Desk (₹22,000)</option>
+              <option value="Website Domain & Hosting|5000">🌐 Website Domain & Hosting (₹5,000)</option>
+              <option value="Marketing/Ads Campaign|20000">📢 Marketing/Ads Campaign (₹20,000)</option>
+              <option value="LLC Registration Fees|10000">💼 LLC Registration Fees (₹10,000)</option>
+              <option value="Office Equipment Setup|45000">⚙️ Office Equipment Setup (₹45,000)</option>
+              <option value="Business Photography/Videography|15000">🎥 Business Photography (₹15,000)</option>
+              <option value="Freelance Software Subscriptions|12000">⚙️ Software Subscriptions (₹12,000)</option>
+              <option value="Inventory Purchase Stock|50000">📦 Inventory Purchase Stock (₹50,000)</option>
+              <option value="Legal Advice / Contract Drafting|18000">⚖️ Legal Advice & Contracts (₹18,000)</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+
+      <form id="goal-form" onsubmit="handleCreateGoal(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1" data-i18n="goalName">Goal Name</label>
+          <input type="text" id="goal-name-input" required class="w-full custom-input px-4 py-2.5 text-sm" placeholder="e.g. Dream Vacation">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1" data-i18n="targetAmount">Target Amount (₹)</label>
+            <input type="number" id="goal-target-input" required class="w-full custom-input px-4 py-2.5 text-sm" placeholder="0.00">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1" data-i18n="currentSavings">Current Savings (₹)</label>
+            <input type="number" id="goal-current-input" required class="w-full custom-input px-4 py-2.5 text-sm" placeholder="0.00">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1" data-i18n="deadline">Deadline</label>
+          <input type="date" id="goal-deadline-input" required class="w-full custom-input px-4 py-2.5 text-sm">
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 hover:from-indigo-500 text-white font-bold shadow-lg shadow-indigo-500/20 text-sm" data-i18n="saveGoal">Save Savings Goal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD FUNDS TO GOAL MODAL -->
+  <div id="add-funds-modal" class="fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50 hidden">
+    <div class="w-full max-w-sm glass-panel rounded-3xl p-6 modal-content-anim shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-base text-slate-800 dark:text-white" data-i18n="addFunds">Add Funds</h3>
+        <button onclick="closeAddFundsModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <form id="add-funds-form" onsubmit="handleSaveFunds(event)" class="space-y-4">
+        <input type="hidden" id="funds-goal-id">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Amount to Add (₹)</label>
+          <input type="number" step="0.01" id="funds-amount-input" required class="w-full custom-input px-4 py-2.5 text-sm" placeholder="0.00">
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-600/20 text-sm">Confirm Deposit</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-3 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="js/app.js?v=3.0.0"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      loadSavingsPage();
+    });
+
+    function loadSavingsPage() {
+      const goals = window.ExpenseBook.getSavingsGoals();
+      const currencySymbol = getCurrencySymbol();
+      const listContainer = document.getElementById("savings-list");
+      listContainer.innerHTML = "";
+
+      if (goals.length === 0) {
+        listContainer.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
+              No savings goals established yet.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      goals.forEach(goal => {
+        const target = parseFloat(goal.targetAmount || 0);
+        const current = parseFloat(goal.currentSavings || 0);
+        const progressPercent = target > 0 ? Math.min(100, Math.round((current / target) * 100)) : 0;
+
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-500/5 transition text-sm";
+        tr.innerHTML = `
+          <td class="py-4 px-4 font-semibold text-slate-800 dark:text-slate-200">${escapeHTML(goal.name)}</td>
+          <td class="py-4 px-4 text-slate-500 dark:text-slate-400 font-bold">${currencySymbol}${target.toLocaleString()}</td>
+          <td class="py-4 px-4 text-emerald-600 dark:text-emerald-400 font-bold">${currencySymbol}${current.toLocaleString()}</td>
+          <td class="py-4 px-4">
+            <div class="flex items-center gap-2">
+              <div class="w-24 bg-slate-200 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-500 to-violet-500 h-full rounded-full" style="width: ${progressPercent}%"></div>
+              </div>
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${progressPercent}%</span>
+            </div>
+          </td>
+          <td class="py-4 px-4 text-slate-500 dark:text-slate-400 text-xs">${goal.deadline}</td>
+          <td class="py-4 px-4 text-right">
+            <div class="flex items-center justify-end gap-3">
+              <button onclick="openAddFundsModal('${goal.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px] shadow transition">
+                + Add Funds
+              </button>
+              <button onclick="handleDeleteGoal('${goal.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        listContainer.appendChild(tr);
+      });
+    }
+
+    // Modal Control functions
+    function openCreateGoalModal() {
+      document.getElementById("goal-form").reset();
+      document.getElementById("goal-deadline-input").value = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // +30 days
+      document.getElementById("create-goal-modal").classList.remove("hidden");
+    }
+
+    // Prevent double clicking on Establish / Create savings goals template helper
+    function closeCreateGoalModal() {
+      document.getElementById("create-goal-modal").classList.add("hidden");
+    }
+
+    function selectTemplate(name, target) {
+      document.getElementById("goal-name-input").value = name;
+      document.getElementById("goal-target-input").value = target;
+      document.getElementById("goal-current-input").value = 0;
+    }
+
+    function handleCreateGoal(e) {
+      e.preventDefault();
+      const submitBtn = e.target.querySelector("button[type='submit']");
+      if (submitBtn) {
+        if (submitBtn.disabled) return;
+        submitBtn.disabled = true;
+      }
+
+      const goal = {
+        name: document.getElementById("goal-name-input").value,
+        targetAmount: parseFloat(document.getElementById("goal-target-input").value),
+        currentSavings: parseFloat(document.getElementById("goal-current-input").value || 0),
+        deadline: document.getElementById("goal-deadline-input").value
+      };
+
+      window.ExpenseBook.addSavingsGoal(goal);
+      closeCreateGoalModal();
+      loadSavingsPage();
+      showToast("Goal Saved", "Savings goal created successfully.", "success");
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+      }
+    }
+
+    function openAddFundsModal(id) {
+      document.getElementById("funds-goal-id").value = id;
+      document.getElementById("funds-amount-input").value = "";
+      document.getElementById("add-funds-modal").classList.remove("hidden");
+    }
+
+    function closeAddFundsModal() {
+      document.getElementById("add-funds-modal").classList.add("hidden");
+    }
+
+    function handleSaveFunds(e) {
+      e.preventDefault();
+      const submitBtn = e.target.querySelector("button[type='submit']");
+      if (submitBtn) {
+        if (submitBtn.disabled) return;
+        submitBtn.disabled = true;
+      }
+
+      const id = document.getElementById("funds-goal-id").value;
+      const amt = parseFloat(document.getElementById("funds-amount-input").value);
+
+      window.ExpenseBook.updateSavingsGoalProgress(id, amt);
+      closeAddFundsModal();
+      loadSavingsPage();
+      showToast("Funds Added", "Your savings balance has been credited.", "success");
+    }
+
+    function handleDeleteGoal(id) {
+      if (confirm("Are you sure you want to delete this savings target?")) {
+        window.ExpenseBook.deleteSavingsGoal(id);
+        showToast("Deleted", "Goal deleted successfully.", "warning");
+        loadSavingsPage();
+      }
+    }
+
+    function escapeHTML(str) {
+      if (!str) return "";
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
+

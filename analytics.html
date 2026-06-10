@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ExpenseBook Pro - Analytics</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4f46e5',
+            success: '#22c55e',
+            danger: '#ef4444',
+            warning: '#f59e0b',
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Chart.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="shortcut icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css?v=3.0.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=3.0.0">
+</head>
+<body class="bg-slate-50 dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- Desktop Sidebar -->
+  <aside id="desktop-sidebar" class="hidden md:block fixed left-0 top-0 bottom-0 w-64 glass-sidebar z-30"></aside>
+
+  <!-- Mobile Bottom Nav -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 h-16 glass-panel border-t border-slate-200 dark:border-slate-800/80 z-30"></nav>
+
+  <!-- Main View -->
+  <main class="md:pl-64 min-h-screen pb-24 md:pb-8">
+    
+    <!-- Top Header -->
+    <header id="app-header" class="px-6 py-4 border-b border-slate-200 dark:border-slate-800/40 bg-white/20 dark:bg-[#0b0f19]/30 backdrop-blur-md sticky top-0 z-20"></header>
+
+    <!-- Content Grid -->
+    <div class="p-6 space-y-6">
+      
+      <div>
+        <h3 class="font-extrabold text-lg text-slate-800 dark:text-white" data-i18n="analytics">Visual Analytics</h3>
+        <p class="text-xs text-slate-400">Deep-dive spending analysis via modern chart displays</p>
+      </div>
+
+      <!-- Charts Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- 1. Daily Spend Trend (Line Chart) -->
+        <div class="lg:col-span-8 glass-panel p-5 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-md">
+          <div class="mb-4">
+            <h4 class="font-extrabold text-sm text-slate-800 dark:text-white">Daily Spending Trend</h4>
+            <p class="text-[10px] text-slate-400">Expenses logged over the last 7 days</p>
+          </div>
+          <div class="chart-container h-64">
+            <canvas id="chart-daily"></canvas>
+          </div>
+        </div>
+
+        <!-- 2. Category Distribution (Doughnut) -->
+        <div class="lg:col-span-4 glass-panel p-5 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-md">
+          <div class="mb-4">
+            <h4 class="font-extrabold text-sm text-slate-800 dark:text-white">Category Distribution</h4>
+            <p class="text-[10px] text-slate-400">Share percentages of categorized outflows</p>
+          </div>
+          <div class="chart-container h-64">
+            <canvas id="chart-category"></canvas>
+          </div>
+        </div>
+
+        <!-- 3. Income vs Expenses (Double Bar Chart) -->
+        <div class="lg:col-span-6 glass-panel p-5 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-md">
+          <div class="mb-4">
+            <h4 class="font-extrabold text-sm text-slate-800 dark:text-white">Income vs Expenses</h4>
+            <p class="text-[10px] text-slate-400">Comparing inflows vs outflows across last 6 months</p>
+          </div>
+          <div class="chart-container h-64">
+            <canvas id="chart-inc-exp"></canvas>
+          </div>
+        </div>
+
+        <!-- 4. Savings Growth Curve (Area Line Chart) -->
+        <div class="lg:col-span-6 glass-panel p-5 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-md">
+          <div class="mb-4">
+            <h4 class="font-extrabold text-sm text-slate-800 dark:text-white">Savings Growth Curve</h4>
+            <p class="text-[10px] text-slate-400">Cumulative wealth increase mapping</p>
+          </div>
+          <div class="chart-container h-64">
+            <canvas id="chart-savings"></canvas>
+          </div>
+        </div>
+
+        <!-- 5. Weekly Spend (Bar) -->
+        <div class="lg:col-span-4 glass-panel p-5 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-md">
+          <div class="mb-4">
+            <h4 class="font-extrabold text-sm text-slate-800 dark:text-white">Weekly Spend Comparison</h4>
+            <p class="text-[10px] text-slate-400">Logged expenses over 4 weekly groups</p>
+          </div>
+          <div class="chart-container h-60">
+            <canvas id="chart-weekly"></canvas>
+          </div>
+        </div>
+
+        <!-- 6. Monthly Spend (Bar) -->
+        <div class="lg:col-span-4 glass-panel p-5 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-md">
+          <div class="mb-4">
+            <h4 class="font-extrabold text-sm text-slate-800 dark:text-white">Monthly Spend Comparison</h4>
+            <p class="text-[10px] text-slate-400">Logged expenses comparing last 6 months</p>
+          </div>
+          <div class="chart-container h-60">
+            <canvas id="chart-monthly"></canvas>
+          </div>
+        </div>
+
+        <!-- 7. Yearly Spend (Bar) -->
+        <div class="lg:col-span-4 glass-panel p-5 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-md">
+          <div class="mb-4">
+            <h4 class="font-extrabold text-sm text-slate-800 dark:text-white">Yearly Spend Comparison</h4>
+            <p class="text-[10px] text-slate-400">Logged expenses comparing last 3 years</p>
+          </div>
+          <div class="chart-container h-60">
+            <canvas id="chart-yearly"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Notification alerts -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-3 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="js/app.js?v=3.0.0"></script>
+  <script src="js/analytics.js?v=3.0.0"></script>
+  <script src="js/charts.js?v=3.0.0"></script>
+</body>
+</html>
+
